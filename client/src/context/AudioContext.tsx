@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import type { Song, Vibe } from '../types';
+import { useAuth } from './AuthContext';
 
 interface AudioContextType {
   currentSong: Song | null;
@@ -44,7 +45,11 @@ interface AudioContextType {
 
 const AudioContext = createContext<AudioContextType | undefined>(undefined);
 
+const getLikedStorageKey = (userId?: string | null) =>
+  userId ? `vibe_liked_song_ids_${userId}` : 'vibe_liked_song_ids_guest';
+
 export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, token } = useAuth();
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [queue, setQueue] = useState<Song[]>([]);
@@ -60,10 +65,12 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isEqualizerOpen, setIsEqualizerOpen] = useState(false);
   const [eqPreset, setEqPresetState] = useState('Balanced Ambient');
 
-  // Liked Songs Management (Synchronized with localStorage & backend)
+  // User-Scoped Liked Songs Management
   const [likedSongIds, setLikedSongIds] = useState<string[]>(() => {
     try {
-      const saved = localStorage.getItem('vibe_liked_song_ids');
+      const activeUser = user?.id ? user.id : null;
+      const key = getLikedStorageKey(activeUser);
+      const saved = localStorage.getItem(key);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -387,55 +394,43 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   useEffect(() => {
-    // Initial sync of liked songs with backend & local storage
-    const token = localStorage.getItem('vibe_token');
+    if (!token || !user) {
+      setLikedSongIds([]);
+      return;
+    }
+
+    const storageKey = getLikedStorageKey(user.id);
     const localSaved = (() => {
       try {
-        const s = localStorage.getItem('vibe_liked_song_ids');
+        const s = localStorage.getItem(storageKey);
         return s ? JSON.parse(s) : [];
       } catch {
         return [];
       }
     })();
 
-    fetch('/api/songs/liked/sync', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify({ songIds: localSaved }),
+    if (localSaved.length > 0) {
+      setLikedSongIds(localSaved);
+    }
+
+    // Fetch user-specific liked songs
+    fetch('/api/songs/liked', {
+      headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => res.json())
-      .then((data) => {
-        if (data && Array.isArray(data.likedSongIds)) {
-          setLikedSongIds(data.likedSongIds);
+      .then((data: Song[]) => {
+        if (Array.isArray(data)) {
+          const ids = data.map((s) => s.id);
+          setLikedSongIds(ids);
           try {
-            localStorage.setItem('vibe_liked_song_ids', JSON.stringify(data.likedSongIds));
+            localStorage.setItem(storageKey, JSON.stringify(ids));
           } catch {}
         }
       })
-      .catch(() => {
-        // Fallback to GET /api/songs/liked if sync fails
-        fetch('/api/songs/liked', {
-          headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        })
-          .then((r) => r.json())
-          .then((data: Song[]) => {
-            if (Array.isArray(data)) {
-              const ids = data.map((s) => s.id);
-              setLikedSongIds((prev) => {
-                const merged = Array.from(new Set([...prev, ...ids]));
-                try {
-                  localStorage.setItem('vibe_liked_song_ids', JSON.stringify(merged));
-                } catch {}
-                return merged;
-              });
-            }
-          })
-          .catch(() => {});
+      .catch((err) => {
+        console.warn('Liked songs sync fallback:', err);
       });
-  }, []);
+  }, [user?.id, token]);
 
   const toggleLike = async (songId: string): Promise<boolean> => {
     const isCurrentlyLiked = likedSongIds.includes(songId);
@@ -444,17 +439,24 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       : [...likedSongIds, songId];
 
     setLikedSongIds(updatedIds);
+
+    const storageKey = getLikedStorageKey(user?.id);
     try {
-      localStorage.setItem('vibe_liked_song_ids', JSON.stringify(updatedIds));
+      localStorage.setItem(storageKey, JSON.stringify(updatedIds));
     } catch {}
 
-    window.dispatchEvent(new CustomEvent('vibe_liked_updated', { detail: { songId, liked: !isCurrentlyLiked } }));
+    window.dispatchEvent(
+      new CustomEvent('vibe_liked_updated', {
+        detail: { songId, liked: !isCurrentlyLiked, likedSongIds: updatedIds, userId: user?.id },
+      })
+    );
 
-    const token = localStorage.getItem('vibe_token');
+    if (!token) return !isCurrentlyLiked;
+
     try {
       const res = await fetch(`/api/songs/${songId}/like`, {
         method: 'POST',
-        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       return !!data.liked;

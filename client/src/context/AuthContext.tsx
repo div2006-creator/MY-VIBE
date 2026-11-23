@@ -62,6 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('vibe_token', data.token);
     setToken(data.token);
     setUser(data.user);
+    window.dispatchEvent(new CustomEvent('vibe_auth_login', { detail: { user: data.user } }));
   };
 
   const register = async (name: string, email: string, password: string) => {
@@ -80,12 +81,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('vibe_token', data.token);
     setToken(data.token);
     setUser(data.user);
+    window.dispatchEvent(new CustomEvent('vibe_auth_login', { detail: { user: data.user } }));
   };
 
   const logout = () => {
     localStorage.removeItem('vibe_token');
+    localStorage.removeItem('vibe_liked_song_ids');
     setToken(null);
     setUser(null);
+    window.dispatchEvent(new CustomEvent('vibe_auth_logout'));
   };
 
   const updateUserProfile = async (data: Partial<User>) => {

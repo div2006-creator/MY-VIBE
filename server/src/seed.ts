@@ -35,7 +35,7 @@ async function main() {
   await prisma.artist.deleteMany();
   await prisma.user.deleteMany();
 
-  // 3. Create Master User
+  // 3. Create Configured Users
   const hashedPassword = await bcrypt.hash('ASDFGBNM@%5566', 12);
   const user = await prisma.user.create({
     data: {
@@ -45,6 +45,18 @@ async function main() {
       avatarUrl: '/minecraft-avatar.jpg',
       bio: 'Auralis Curator • Blending Punjabi anthems, soulful Bollywood melodies & midnight synthwave 🎶',
       favoriteMood: '⚡ Electric & Soulful',
+    },
+  });
+
+  const hashedKeyurPassword = await bcrypt.hash('keyur@#2013', 12);
+  await prisma.user.create({
+    data: {
+      email: 'Keyur13',
+      password: hashedKeyurPassword,
+      name: 'Keyur13',
+      avatarUrl: '/minecraft-avatar.jpg',
+      bio: 'Keyur\'s Soundscapes & Devotional Vibes 🎧',
+      favoriteMood: '🌙 Chill & Devotional',
     },
   });
 

@@ -6,9 +6,26 @@ import crypto from 'crypto';
 import { JWT_SECRET, authenticate } from '../middleware/auth.js';
 const router = Router();
 const prisma = new PrismaClient();
-// Dedicated Single-User Platform Credentials
-export const MASTER_ID = 'Hacker@#qwert77889';
-export const MASTER_PASSWORD = 'ASDFGBNM@%5566';
+export const CONFIGURED_ACCOUNTS = [
+    {
+        id: 'Hacker@#qwert77889',
+        password: 'ASDFGBNM@%5566',
+        name: 'Hacker@#qwert77889',
+        bio: 'Official Auralis Account ✨ • Curating high energy, drill & romance soundtracks',
+        avatarUrl: '/minecraft-avatar.jpg',
+        favoriteMood: '🔥 High Energy & Romance',
+    },
+    {
+        id: 'Keyur13',
+        password: 'keyur@#2013',
+        name: 'Keyur13',
+        bio: 'Keyur\'s Soundscapes & Devotional Vibes 🎧',
+        avatarUrl: '/minecraft-avatar.jpg',
+        favoriteMood: '🌙 Chill & Devotional',
+    },
+];
+export const MASTER_ID = CONFIGURED_ACCOUNTS[0].id;
+export const MASTER_PASSWORD = CONFIGURED_ACCOUNTS[0].password;
 // Constant-time string comparison to prevent timing attacks
 function secureCompare(a, b) {
     if (typeof a !== 'string' || typeof b !== 'string')
@@ -121,10 +138,65 @@ router.post('/login', async (req, res) => {
                 message: `Security lockout: Too many failed login attempts. Please wait ${rateCheck.remainingMinutes} minute(s) before trying again.`,
             });
         }
-        // Constant-time verification against master credentials
-        const isIdValid = secureCompare(id.toLowerCase(), MASTER_ID.toLowerCase());
-        const isPasswordValid = secureCompare(password, MASTER_PASSWORD);
-        if (!isIdValid || !isPasswordValid) {
+        // Check against configured accounts (constant-time verification)
+        const matchingConfig = CONFIGURED_ACCOUNTS.find((acc) => acc.id.toLowerCase() === id.toLowerCase() &&
+            secureCompare(password, acc.password));
+        let user = null;
+        if (matchingConfig) {
+            // Find or sync the user in database
+            user = await prisma.user.findFirst({
+                where: {
+                    OR: [
+                        { email: matchingConfig.id },
+                        { name: matchingConfig.id },
+                    ],
+                },
+            });
+            const hashedPassword = await bcrypt.hash(matchingConfig.password, 12);
+            if (!user) {
+                user = await prisma.user.create({
+                    data: {
+                        name: matchingConfig.name,
+                        email: matchingConfig.id,
+                        password: hashedPassword,
+                        avatarUrl: matchingConfig.avatarUrl,
+                        bio: matchingConfig.bio,
+                        favoriteMood: matchingConfig.favoriteMood,
+                    },
+                });
+                console.log(`✅ Created user record for ${matchingConfig.id}`);
+            }
+            else {
+                // Keep credentials and avatar synced
+                const updates = {};
+                if (user.email !== matchingConfig.id)
+                    updates.email = matchingConfig.id;
+                if (!user.avatarUrl || user.avatarUrl.includes('1534528741775')) {
+                    updates.avatarUrl = matchingConfig.avatarUrl;
+                }
+                if (Object.keys(updates).length > 0) {
+                    user = await prisma.user.update({
+                        where: { id: user.id },
+                        data: updates,
+                    });
+                }
+            }
+        }
+        else {
+            // Fallback check against existing DB users with hashed passwords
+            const existingUser = await prisma.user.findFirst({
+                where: {
+                    OR: [
+                        { email: id },
+                        { name: id },
+                    ],
+                },
+            });
+            if (existingUser && (await bcrypt.compare(password, existingUser.password))) {
+                user = existingUser;
+            }
+        }
+        if (!user) {
             const failInfo = recordFailedAttempt(rateLimitKey);
             if (failInfo.locked) {
                 return res.status(429).json({
@@ -137,46 +209,6 @@ router.post('/login', async (req, res) => {
         }
         // Reset failed attempts upon successful login
         recordSuccess(rateLimitKey);
-        // Find or sync the master user in database
-        let user = await prisma.user.findFirst({
-            where: {
-                OR: [
-                    { email: MASTER_ID },
-                    { name: MASTER_ID },
-                ],
-            },
-        });
-        const hashedMasterPassword = await bcrypt.hash(MASTER_PASSWORD, 12);
-        if (!user) {
-            user = await prisma.user.create({
-                data: {
-                    name: MASTER_ID,
-                    email: MASTER_ID,
-                    password: hashedMasterPassword,
-                    avatarUrl: '/minecraft-avatar.jpg',
-                    bio: 'Official Auralis Account ✨',
-                    favoriteMood: '🔥 High Energy & Romance',
-                },
-            });
-            console.log(`✅ Created master user record for ${MASTER_ID}`);
-        }
-        else {
-            // Keep avatar and credentials in sync
-            const updates = {};
-            if (user.email !== MASTER_ID)
-                updates.email = MASTER_ID;
-            if (user.name !== MASTER_ID)
-                updates.name = MASTER_ID;
-            if (!user.avatarUrl || user.avatarUrl.includes('1534528741775')) {
-                updates.avatarUrl = '/minecraft-avatar.jpg';
-            }
-            if (Object.keys(updates).length > 0) {
-                user = await prisma.user.update({
-                    where: { id: user.id },
-                    data: updates,
-                });
-            }
-        }
         const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
         return res.json({
             token,
@@ -187,7 +219,7 @@ router.post('/login', async (req, res) => {
                 avatarUrl: user.avatarUrl || '/minecraft-avatar.jpg',
                 bio: user.bio,
                 favoriteMood: user.favoriteMood,
-                isMaster: true,
+                isMaster: user.email === MASTER_ID || user.name === MASTER_ID,
             },
         });
     }

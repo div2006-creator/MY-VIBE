@@ -22,7 +22,10 @@ export const VibeDetailPage: React.FC = () => {
   }, [id]);
 
   const fetchVibeDetail = () => {
-    fetch(`/api/vibes/${id}`)
+    const token = localStorage.getItem('vibe_token');
+    fetch(`/api/vibes/${id}`, {
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    })
       .then((res) => res.json())
       .then((data) => setVibe(data))
       .catch(console.error)

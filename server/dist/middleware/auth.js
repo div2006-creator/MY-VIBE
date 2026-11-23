@@ -27,9 +27,9 @@ export function requireAuth(req, res, next) {
     next();
 }
 /**
- * Resolves a guaranteed valid User ID in SQLite database.
- * If token user ID exists in DB, returns it.
- * Otherwise falls back to active platform master user.
+ * Resolves the authenticated User ID in the SQLite database.
+ * Strictly verifies that the authenticated user exists in DB.
+ * Returns the verified user ID, or empty string if unauthenticated.
  */
 export async function getUserId(req) {
     if (req.user?.id) {
@@ -37,14 +37,6 @@ export async function getUserId(req) {
         if (user)
             return user.id;
     }
-    const master = (await prisma.user.findFirst({
-        where: {
-            OR: [
-                { email: 'Hacker@#qwert77889' },
-                { name: 'Hacker@#qwert77889' },
-            ],
-        },
-    })) || (await prisma.user.findFirst());
-    return master ? master.id : '';
+    return '';
 }
 export { JWT_SECRET };

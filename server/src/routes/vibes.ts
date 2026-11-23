@@ -9,8 +9,11 @@ const prisma = new PrismaClient();
 router.get('/', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const userId = await getUserId(req);
+    if (!userId) {
+      return res.json([]);
+    }
     const vibes = await prisma.vibe.findMany({
-      where: userId ? { userId } : {},
+      where: { userId },
       include: {
         user: { select: { id: true, name: true, avatarUrl: true } },
         vibeSongs: {

@@ -11,7 +11,10 @@ export const VibesTimelinePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/vibes')
+    const token = localStorage.getItem('vibe_token');
+    fetch('/api/vibes', {
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    })
       .then((res) => res.json())
       .then((data) => setVibes(Array.isArray(data) ? data : []))
       .catch(console.error)
