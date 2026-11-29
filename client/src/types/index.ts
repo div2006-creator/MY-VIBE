@@ -117,3 +117,18 @@ export interface Playlist {
   songs: Song[];
   createdAt: string;
 }
+
+export interface LyricLine {
+  time: number; // In seconds
+  text: string;
+  translation?: string;
+}
+
+export interface SongLyricsData {
+  songId: string;
+  title: string;
+  artist: string;
+  durationSec: number;
+  isSynced: boolean;
+  lyrics: LyricLine[];
+}

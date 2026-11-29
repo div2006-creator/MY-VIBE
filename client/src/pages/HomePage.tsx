@@ -1123,9 +1123,10 @@ export const HomePage: React.FC = () => {
                       <div className="relative aspect-square w-full rounded-full overflow-hidden mb-3 bg-[#282828] shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
                         <img
                           src={getArtistAvatar(artist.name, artist.avatarUrl, artist.songs?.[0]?.coverUrl)}
-                          alt={artist.name}
+                          alt=""
+                          aria-label={artist.name}
                           onError={(e) => handleArtistImgError(e, artist.songs?.[0]?.coverUrl)}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 text-transparent"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                         <button
                           onClick={(e) => {
@@ -1305,9 +1306,10 @@ export const HomePage: React.FC = () => {
                         activeSpotlight.avatarUrl,
                         activeSpotlight.songs?.[0]?.coverUrl
                       )}
-                      alt={activeSpotlight.name}
+                      alt=""
+                      aria-label={activeSpotlight.name}
                       onError={(e) => handleArtistImgError(e, activeSpotlight?.songs?.[0]?.coverUrl)}
-                      className="w-40 h-40 rounded-lg object-cover shadow-2xl shrink-0 bg-[#282828] text-transparent"
+                      className="w-40 h-40 rounded-lg object-cover shadow-2xl shrink-0 bg-[#282828]"
                     />
                     <div className="flex-1 text-center sm:text-left">
                       <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4cb3ff] mb-2">
@@ -1445,9 +1447,10 @@ export const HomePage: React.FC = () => {
                   >
                     <img
                       src={getArtistAvatar(artist.name, artist.avatarUrl, artist.songs?.[0]?.coverUrl)}
-                      alt={artist.name}
+                      alt=""
+                      aria-label={artist.name}
                       onError={(e) => handleArtistImgError(e, artist.songs?.[0]?.coverUrl)}
-                      className="w-6 h-6 rounded-full object-cover bg-[#121212] text-transparent"
+                      className="w-6 h-6 rounded-full object-cover bg-[#121212]"
                     />
                     <span>{artist.name}</span>
                     <span
@@ -1473,9 +1476,10 @@ export const HomePage: React.FC = () => {
                       selectedSinger.avatarUrl,
                       selectedSinger.songs?.[0]?.coverUrl
                     )}
-                    alt={selectedSinger.name}
+                    alt=""
+                    aria-label={selectedSinger.name}
                     onError={(e) => handleArtistImgError(e, selectedSinger.songs?.[0]?.coverUrl)}
-                    className="w-16 h-16 rounded-full object-cover shadow-lg bg-[#282828] text-transparent"
+                    className="w-16 h-16 rounded-full object-cover shadow-lg bg-[#282828]"
                   />
                   <div>
                     <h3 className="text-2xl font-extrabold text-white">

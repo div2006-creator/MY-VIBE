@@ -202,9 +202,10 @@ export const Sidebar: React.FC = () => {
                     <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-[#282828]">
                       <img
                         src={getArtistAvatar(artist.name, artist.avatarUrl, artist.songs?.[0]?.coverUrl)}
-                        alt={artist.name}
+                        alt=""
+                        aria-label={artist.name}
                         onError={(e) => handleArtistImgError(e, artist.songs?.[0]?.coverUrl)}
-                        className="w-full h-full object-cover text-transparent"
+                        className="w-full h-full object-cover"
                       />
                       <button
                         onClick={(e) => handlePlayArtistQuick(e, artist)}

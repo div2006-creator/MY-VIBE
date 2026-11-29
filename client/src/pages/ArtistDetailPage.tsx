@@ -81,9 +81,10 @@ export const ArtistDetailPage: React.FC = () => {
       <div className="relative w-full h-[340px] md:h-[380px] overflow-hidden bg-[#181818]">
         <img
           src={getArtistAvatar(artist.name, artist.avatarUrl, artist.songs[0]?.coverUrl)}
-          alt={artist.name}
+          alt=""
+          aria-label={artist.name}
           onError={(e) => handleArtistImgError(e, artist.songs[0]?.coverUrl)}
-          className="w-full h-full object-cover filter brightness-[0.42] scale-105 text-transparent"
+          className="w-full h-full object-cover filter brightness-[0.42] scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-[#121212]/45 to-transparent" />
 
@@ -91,9 +92,10 @@ export const ArtistDetailPage: React.FC = () => {
           <div className="flex items-center gap-5">
             <img
               src={getArtistAvatar(artist.name, artist.avatarUrl, artist.songs[0]?.coverUrl)}
-              alt={artist.name}
+              alt=""
+              aria-label={artist.name}
               onError={(e) => handleArtistImgError(e, artist.songs[0]?.coverUrl)}
-              className="w-24 h-24 md:w-36 md:h-36 rounded-full object-cover shadow-2xl bg-[#282828] text-transparent"
+              className="w-24 h-24 md:w-36 md:h-36 rounded-full object-cover shadow-2xl bg-[#282828]"
             />
             <div>
               <div className="flex items-center gap-2 mb-1">

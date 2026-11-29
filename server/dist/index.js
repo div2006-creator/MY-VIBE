@@ -63,6 +63,21 @@ const staticSearchPaths = [
 app.use('/assets', express.static(path.resolve(process.cwd(), 'assets')));
 app.use('/assets', express.static(path.resolve(process.cwd(), 'client/dist/assets')));
 app.use('/assets', express.static(path.resolve(__dirname, '../../client/dist/assets')));
+// Serve artists directory specifically across all possible working directories
+const artistPaths = [
+    path.resolve(process.cwd(), 'client/public/artists'),
+    path.resolve(process.cwd(), 'client/dist/artists'),
+    path.resolve(process.cwd(), 'artists'),
+    path.resolve(__dirname, '../../client/public/artists'),
+    path.resolve(__dirname, '../../client/dist/artists'),
+    path.resolve(__dirname, '../../artists'),
+    path.resolve(__dirname, '../artists'),
+];
+for (const dir of artistPaths) {
+    if (fs.existsSync(dir)) {
+        app.use('/artists', express.static(dir));
+    }
+}
 // Register static handlers for existing candidate directories
 for (const dir of staticSearchPaths) {
     if (fs.existsSync(dir)) {

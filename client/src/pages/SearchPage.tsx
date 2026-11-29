@@ -273,9 +273,10 @@ export const SearchPage: React.FC = () => {
                       >
                         <img
                           src={getArtistAvatar(art.name, art.avatarUrl, art.songs?.[0]?.coverUrl)}
-                          alt={art.name}
+                          alt=""
+                          aria-label={art.name}
                           onError={(e) => handleArtistImgError(e, art.songs?.[0]?.coverUrl)}
-                          className="w-24 h-24 rounded-full mx-auto object-cover mb-3 shadow-lg bg-[#282828] text-transparent"
+                          className="w-24 h-24 rounded-full mx-auto object-cover mb-3 shadow-lg bg-[#282828]"
                         />
                         <h4 className="font-bold text-sm text-white truncate">
                           {art.name}

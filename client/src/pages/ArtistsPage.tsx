@@ -86,9 +86,10 @@ export const ArtistsPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
                 <img
                   src={getArtistAvatar(featuredArtist.name, featuredArtist.avatarUrl, featuredArtist.songs?.[0]?.coverUrl)}
-                  alt={featuredArtist.name}
+                  alt=""
+                  aria-label={featuredArtist.name}
                   onError={(e) => handleArtistImgError(e, featuredArtist.songs?.[0]?.coverUrl)}
-                  className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover shadow-2xl bg-[#282828] shrink-0 text-transparent"
+                  className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover shadow-2xl bg-[#282828] shrink-0"
                 />
 
                 <div className="space-y-2">
@@ -195,10 +196,11 @@ export const ArtistsPage: React.FC = () => {
                   <div className="flex items-center gap-4 text-center sm:text-left">
                     <img
                       src={getArtistAvatar(artist.name, artist.avatarUrl, artist.songs?.[0]?.coverUrl)}
-                      alt={artist.name}
+                      alt=""
+                      aria-label={artist.name}
                       onError={(e) => handleArtistImgError(e, artist.songs?.[0]?.coverUrl)}
                       onClick={() => navigate(`/artist/${artist.id}`)}
-                      className="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover shadow-lg cursor-pointer hover:scale-105 transition-transform shrink-0 bg-[#282828] text-transparent"
+                      className="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover shadow-lg cursor-pointer hover:scale-105 transition-transform shrink-0 bg-[#282828]"
                     />
                     <div>
                       <h3

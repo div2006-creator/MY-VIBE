@@ -40,6 +40,7 @@ export const Player: React.FC = () => {
     toggleShuffle,
     toggleRepeat,
     openReliveModal,
+    isLyricsOpen,
     toggleLyrics,
     toggleEqualizer,
     toggleLike,
@@ -301,10 +302,15 @@ export const Player: React.FC = () => {
 
           <button
             onClick={toggleLyrics}
-            className="p-1.5 text-[#b3b3b3] hover:text-white transition-colors cursor-pointer"
-            title="Lyrics"
+            className={`relative p-1.5 transition-colors cursor-pointer ${
+              isLyricsOpen ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white'
+            }`}
+            title="Live Lyrics"
           >
             <Mic2 className="w-4 h-4" />
+            {isLyricsOpen && (
+              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#1ed760]" />
+            )}
           </button>
 
           <button
