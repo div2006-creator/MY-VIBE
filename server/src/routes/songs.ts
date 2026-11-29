@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { AuthRequest, authenticate, getUserId } from '../middleware/auth.js';
-import { generateAdaptiveLyrics } from '../data/lyricsDatabase.js';
+import { resolveSongLyrics } from '../data/lyricsDatabase.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -249,35 +249,21 @@ router.get('/:id/lyrics', async (req: AuthRequest, res: Response) => {
       include: { artist: { select: { name: true } } },
     });
 
-    if (!song) {
-      const titleQuery = (req.query.title as string) || songId;
-      const artistQuery = (req.query.artist as string) || '';
-      const durationQuery = parseInt((req.query.duration as string) || '180', 10);
-      const lyrics = generateAdaptiveLyrics(titleQuery, artistQuery, durationQuery);
-      return res.json({
-        songId,
-        title: titleQuery,
-        artist: artistQuery,
-        durationSec: durationQuery,
-        isSynced: true,
-        lyrics,
-      });
-    }
+    const title = song ? song.title : ((req.query.title as string) || songId);
+    const artist = song ? song.artist.name : ((req.query.artist as string) || '');
+    const duration = song ? song.durationSec : parseInt((req.query.duration as string) || '180', 10);
+    const genre = song?.genre || undefined;
 
-    const lyrics = generateAdaptiveLyrics(
-      song.title,
-      song.artist.name,
-      song.durationSec,
-      song.genre || undefined
-    );
+    const result = resolveSongLyrics(title, artist, duration, genre);
 
     return res.json({
-      songId: song.id,
-      title: song.title,
-      artist: song.artist.name,
-      durationSec: song.durationSec,
-      isSynced: true,
-      lyrics,
+      songId: song ? song.id : songId,
+      title,
+      artist,
+      durationSec: duration,
+      isSynced: result.isSynced,
+      source: result.source,
+      lyrics: result.lyrics,
     });
   } catch (err: any) {
     console.error('Fetch lyrics error:', err);

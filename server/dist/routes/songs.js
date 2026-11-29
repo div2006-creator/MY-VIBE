@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { authenticate, getUserId } from '../middleware/auth.js';
-import { generateAdaptiveLyrics } from '../data/lyricsDatabase.js';
+import { resolveSongLyrics } from '../data/lyricsDatabase.js';
 const router = Router();
 const prisma = new PrismaClient();
 // GET /api/songs - List all songs
@@ -234,28 +234,19 @@ router.get('/:id/lyrics', async (req, res) => {
             where: { id: songId },
             include: { artist: { select: { name: true } } },
         });
-        if (!song) {
-            const titleQuery = req.query.title || songId;
-            const artistQuery = req.query.artist || '';
-            const durationQuery = parseInt(req.query.duration || '180', 10);
-            const lyrics = generateAdaptiveLyrics(titleQuery, artistQuery, durationQuery);
-            return res.json({
-                songId,
-                title: titleQuery,
-                artist: artistQuery,
-                durationSec: durationQuery,
-                isSynced: true,
-                lyrics,
-            });
-        }
-        const lyrics = generateAdaptiveLyrics(song.title, song.artist.name, song.durationSec, song.genre || undefined);
+        const title = song ? song.title : (req.query.title || songId);
+        const artist = song ? song.artist.name : (req.query.artist || '');
+        const duration = song ? song.durationSec : parseInt(req.query.duration || '180', 10);
+        const genre = song?.genre || undefined;
+        const result = resolveSongLyrics(title, artist, duration, genre);
         return res.json({
-            songId: song.id,
-            title: song.title,
-            artist: song.artist.name,
-            durationSec: song.durationSec,
-            isSynced: true,
-            lyrics,
+            songId: song ? song.id : songId,
+            title,
+            artist,
+            durationSec: duration,
+            isSynced: result.isSynced,
+            source: result.source,
+            lyrics: result.lyrics,
         });
     }
     catch (err) {

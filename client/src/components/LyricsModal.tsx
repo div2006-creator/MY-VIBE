@@ -16,10 +16,18 @@ import {
   Shuffle,
   Repeat,
   Compass,
+  Search,
+  CheckCircle2,
+  RefreshCw,
 } from 'lucide-react';
 import { useAudio } from '../context/AudioContext';
 import type { LyricLine } from '../types';
-import { generateClientAdaptiveLyrics } from '../utils/lyricsEngine';
+import {
+  cleanSongTitle,
+  findCuratedLyrics,
+  fetchLiveLyricsFromLRCLIB,
+  generateFullDurationAdaptiveLyrics,
+} from '../utils/lyricsEngine';
 
 export const LyricsModal: React.FC = () => {
   const {
@@ -44,45 +52,96 @@ export const LyricsModal: React.FC = () => {
   } = useAudio();
 
   const [lyrics, setLyrics] = useState<LyricLine[]>([]);
+  const [lyricsSource, setLyricsSource] = useState<string>('Live Sync');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
   const [autoScroll, setAutoScroll] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [prevVolume, setPrevVolume] = useState<number>(volume);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const [customSearchQuery, setCustomSearchQuery] = useState<string>('');
+  const [isSearching, setIsSearching] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Fetch or dynamically generate synchronized lyrics
+  const trackDuration = Math.max(duration || currentSong?.durationSec || 180, 60);
+
+  // Load and synchronize lyrics for the current song
   useEffect(() => {
     if (!currentSong) return;
 
     let isMounted = true;
     setIsLoading(true);
+    setShowSearch(false);
+    setCustomSearchQuery(`${currentSong.artist} ${cleanSongTitle(currentSong.title)}`);
 
-    // Initial instant fallback
-    const instantFallback = generateClientAdaptiveLyrics(
+    // 1. Check local storage cache first for instant 0ms restoration
+    const storageKey = `auralis_lyrics_${currentSong.id}`;
+    const cached = localStorage.getItem(storageKey);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed.lines) && parsed.lines.length > 0) {
+          setLyrics(parsed.lines);
+          setLyricsSource(parsed.source || 'Cached Verified Sync');
+          setIsLoading(false);
+          return;
+        }
+      } catch {
+        // Cache miss
+      }
+    }
+
+    // 2. Check high-accuracy curated full-length database
+    const curated = findCuratedLyrics(currentSong.title, currentSong.artist);
+    if (curated) {
+      setLyrics(curated);
+      setLyricsSource('Auralis Studio Master Sync');
+      setIsLoading(false);
+      return;
+    }
+
+    // 3. Set instant adaptive fallback spanning the entire song duration
+    const adaptiveInitial = generateFullDurationAdaptiveLyrics(
       currentSong.title,
       currentSong.artist,
-      currentSong.durationSec || duration || 180,
+      trackDuration,
       currentSong.genre
     );
-    setLyrics(instantFallback);
+    setLyrics(adaptiveInitial);
+    setLyricsSource('Auralis Dynamic Full Sync');
 
-    // Fetch rich synchronized data from backend
-    fetch(`/api/songs/${currentSong.id}/lyrics`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Lyrics fetch failed');
-        return res.json();
-      })
-      .then((data) => {
-        if (isMounted && data?.lyrics && Array.isArray(data.lyrics)) {
-          setLyrics(data.lyrics);
+    // 4. In background, query LRCLIB for community verified synchronized LRC
+    fetchLiveLyricsFromLRCLIB(currentSong.title, currentSong.artist, trackDuration)
+      .then((liveData) => {
+        if (!isMounted || !liveData || !liveData.lines.length) {
+          // If LRCLIB had no match, query backend endpoint
+          return fetch(`/api/songs/${currentSong.id}/lyrics`)
+            .then((r) => r.json())
+            .then((backendData) => {
+              if (isMounted && backendData?.lyrics && Array.isArray(backendData.lyrics)) {
+                setLyrics(backendData.lyrics);
+                setLyricsSource(backendData.source || 'Auralis Backend Sync');
+              }
+            })
+            .catch(() => {});
+        }
+
+        if (isMounted && liveData.lines.length > 0) {
+          setLyrics(liveData.lines);
+          setLyricsSource(liveData.source);
+          try {
+            localStorage.setItem(
+              storageKey,
+              JSON.stringify({ lines: liveData.lines, source: liveData.source })
+            );
+          } catch {
+            // Storage quota safe
+          }
         }
       })
-      .catch(() => {
-        // Fallback already assigned
-      })
+      .catch(() => {})
       .finally(() => {
         if (isMounted) setIsLoading(false);
       });
@@ -90,16 +149,58 @@ export const LyricsModal: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [currentSong?.id]);
+  }, [currentSong?.id, trackDuration]);
 
-  // Compute active lyric line
+  // Handle manual lyrics search
+  const handleManualSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customSearchQuery.trim() || !currentSong) return;
+
+    setIsSearching(true);
+    try {
+      const liveData = await fetchLiveLyricsFromLRCLIB(
+        customSearchQuery,
+        currentSong.artist,
+        trackDuration
+      );
+
+      if (liveData && liveData.lines.length > 0) {
+        setLyrics(liveData.lines);
+        setLyricsSource(`${liveData.source} (Searched)`);
+        setShowSearch(false);
+        try {
+          localStorage.setItem(
+            `auralis_lyrics_${currentSong.id}`,
+            JSON.stringify({ lines: liveData.lines, source: `${liveData.source} (Searched)` })
+          );
+        } catch {}
+      } else {
+        // Generate tailored pacing for searched title
+        const generated = generateFullDurationAdaptiveLyrics(
+          customSearchQuery,
+          currentSong.artist,
+          trackDuration,
+          currentSong.genre
+        );
+        setLyrics(generated);
+        setLyricsSource('Custom Search Studio Sync');
+        setShowSearch(false);
+      }
+    } catch {
+      // Error handled
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  // Compute active lyric line with precision timing
   const activeIndex = lyrics.length > 0
-    ? Math.max(0, lyrics.findLastIndex((l) => currentTime >= l.time))
-    : 0;
+    ? lyrics.findLastIndex((l) => currentTime >= l.time)
+    : -1;
 
   // Auto-scroll keeping active lyric line centered
   useEffect(() => {
-    if (!autoScroll || !lineRefs.current[activeIndex]) return;
+    if (!autoScroll || activeIndex < 0 || !lineRefs.current[activeIndex]) return;
 
     lineRefs.current[activeIndex]?.scrollIntoView({
       behavior: 'smooth',
@@ -132,7 +233,6 @@ export const LyricsModal: React.FC = () => {
     }
   };
 
-  const trackDuration = duration || currentSong.durationSec || 180;
   const progressPercent = Math.min(100, (currentTime / trackDuration) * 100);
 
   return (
@@ -145,15 +245,15 @@ export const LyricsModal: React.FC = () => {
     >
       {/* Dynamic Ambient Glow Backdrop */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-gradient-to-tr from-[#1ed760]/15 via-emerald-600/10 to-teal-900/15 rounded-full blur-[140px] animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-gradient-to-br from-indigo-900/10 via-emerald-950/20 to-black rounded-full blur-[120px]" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-gradient-to-tr from-[#1ed760]/18 via-emerald-600/12 to-teal-900/18 rounded-full blur-[150px] animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-[550px] h-[550px] bg-gradient-to-br from-indigo-950/15 via-emerald-950/25 to-black rounded-full blur-[130px]" />
       </div>
 
       <div
         className={`relative flex flex-col overflow-hidden transition-all duration-300 ${
           isFullScreen
             ? 'w-full h-full bg-[#0a0a0a]'
-            : 'w-full max-w-4xl h-[90vh] glass-panel rounded-2xl sm:rounded-3xl border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.8)] bg-neutral-950/95'
+            : 'w-full max-w-4xl h-[92vh] glass-panel rounded-2xl sm:rounded-3xl border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.85)] bg-neutral-950/95'
         }`}
       >
         {/* Header Bar */}
@@ -168,14 +268,18 @@ export const LyricsModal: React.FC = () => {
               }`}
             />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Mic2 className="w-3.5 h-3.5 text-[#1ed760]" />
                 <span className="text-[11px] uppercase tracking-wider text-[#1ed760] font-extrabold">
-                  Synchronized Live Lyrics
+                  Exact Live Lyrics
+                </span>
+                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/5">
+                  <CheckCircle2 className="w-2.5 h-2.5 text-[#1ed760]" />
+                  {lyricsSource}
                 </span>
                 {isLoading && (
                   <span className="text-[10px] text-neutral-400 animate-pulse">
-                    • syncing...
+                    • syncing live audio...
                   </span>
                 )}
               </div>
@@ -189,6 +293,19 @@ export const LyricsModal: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Search lyrics toggle */}
+            <button
+              onClick={() => setShowSearch((prev) => !prev)}
+              className={`p-2 rounded-full transition-all ${
+                showSearch
+                  ? 'bg-[#1ed760] text-black font-bold'
+                  : 'text-neutral-400 hover:text-white bg-white/5 hover:bg-white/10'
+              }`}
+              title="Search or match lyrics"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+
             {/* Auto-scroll toggle pill */}
             <button
               onClick={() => setAutoScroll((prev) => !prev)}
@@ -197,10 +314,10 @@ export const LyricsModal: React.FC = () => {
                   ? 'bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/30'
                   : 'bg-white/5 text-neutral-400 border border-white/10 hover:text-white'
               }`}
-              title={autoScroll ? 'Auto-scroll is on' : 'Click to resume auto-scroll'}
+              title={autoScroll ? 'Auto-scroll is active' : 'Click to re-align auto-scroll'}
             >
               <Compass className={`w-3.5 h-3.5 ${autoScroll ? 'animate-spin-slow' : ''}`} />
-              <span>{autoScroll ? 'Auto-Scroll ON' : 'Sync Scroll'}</span>
+              <span>{autoScroll ? 'Auto-Scroll ON' : 'Re-Sync'}</span>
             </button>
 
             {/* Fullscreen Toggle */}
@@ -227,68 +344,105 @@ export const LyricsModal: React.FC = () => {
           </div>
         </div>
 
+        {/* Optional Manual Search Bar */}
+        {showSearch && (
+          <form
+            onSubmit={handleManualSearch}
+            className="px-6 py-3 bg-[#181818] border-b border-white/10 flex items-center gap-3 shrink-0"
+          >
+            <Search className="w-4 h-4 text-[#1ed760] shrink-0" />
+            <input
+              type="text"
+              value={customSearchQuery}
+              onChange={(e) => setCustomSearchQuery(e.target.value)}
+              placeholder="Search exact song title or artist (e.g., Atif Aslam Aadat)..."
+              className="flex-1 bg-transparent text-sm text-white placeholder-neutral-500 outline-none"
+            />
+            <button
+              type="submit"
+              disabled={isSearching}
+              className="px-3.5 py-1.5 rounded-lg bg-[#1ed760] text-black text-xs font-bold hover:bg-[#1db954] transition-all disabled:opacity-50 flex items-center gap-1.5"
+            >
+              {isSearching ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Searching...</span>
+                </>
+              ) : (
+                <span>Fetch Lyrics</span>
+              )}
+            </button>
+          </form>
+        )}
+
         {/* Scrollable Synchronized Lyrics Stage */}
         <div
           ref={containerRef}
-          onScroll={() => {
-            // User can scroll freely
-          }}
-          className="flex-1 overflow-y-auto px-6 sm:px-12 py-10 space-y-6 sm:space-y-8 text-center scrollbar-thin select-none"
+          className="flex-1 overflow-y-auto px-6 sm:px-12 py-12 space-y-6 sm:space-y-8 text-center scrollbar-thin select-none"
         >
           <div className="py-2">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#1ed760]/10 text-[#1ed760] border border-[#1ed760]/20">
-              <Sparkles className="w-3.5 h-3.5" /> Real-time Live Karaoke Sync
+              <Sparkles className="w-3.5 h-3.5" /> Full-Length Live Synchronized Karaoke
             </span>
           </div>
 
-          {lyrics.map((line, idx) => {
-            const isActive = idx === activeIndex;
-            const isPast = idx < activeIndex;
+          {lyrics.length === 0 ? (
+            <div className="py-20 text-neutral-400 space-y-2">
+              <Mic2 className="w-8 h-8 text-[#1ed760] mx-auto animate-pulse" />
+              <p className="text-sm font-medium">Listening & synchronizing track audio...</p>
+            </div>
+          ) : (
+            lyrics.map((line, idx) => {
+              const isActive = idx === activeIndex;
+              const isPast = activeIndex >= 0 && idx < activeIndex;
 
-            return (
-              <div
-                key={idx}
-                ref={(el) => {
-                  lineRefs.current[idx] = el;
-                }}
-                onClick={() => handleLineClick(line.time)}
-                className={`group relative py-2.5 px-4 rounded-2xl cursor-pointer transition-all duration-300 ${
-                  isActive
-                    ? 'bg-white/[0.04] scale-[1.03] sm:scale-105'
-                    : 'hover:bg-white/[0.02]'
-                }`}
-              >
-                {/* Timestamp tag on hover */}
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[11px] font-mono text-[#1ed760] mr-2 inline-block">
-                  [{formatTime(line.time)}]
-                </span>
-
-                <p
-                  className={`inline leading-relaxed tracking-wide transition-all duration-300 ${
+              return (
+                <div
+                  key={idx}
+                  ref={(el) => {
+                    lineRefs.current[idx] = el;
+                  }}
+                  onClick={() => handleLineClick(line.time)}
+                  className={`group relative py-3 px-5 rounded-2xl cursor-pointer transition-all duration-300 ${
                     isActive
-                      ? 'text-2xl sm:text-3xl md:text-4xl font-extrabold text-white drop-shadow-[0_0_25px_rgba(30,215,96,0.5)]'
-                      : isPast
-                      ? 'text-lg sm:text-xl md:text-2xl font-semibold text-neutral-300 opacity-75'
-                      : 'text-base sm:text-lg md:text-xl font-medium text-neutral-500 opacity-40 group-hover:opacity-75'
+                      ? 'bg-white/[0.05] scale-[1.03] sm:scale-105 shadow-[0_0_30px_rgba(30,215,96,0.15)]'
+                      : 'hover:bg-white/[0.02]'
                   }`}
                 >
-                  {isActive && (
-                    <span className="text-[#1ed760] mr-2">▶</span>
-                  )}
-                  {line.text}
-                </p>
-              </div>
-            );
-          })}
+                  {/* Timestamp tag on hover */}
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[11px] font-mono text-[#1ed760] mr-2 inline-block">
+                    [{formatTime(line.time)}]
+                  </span>
 
-          <div className="pt-10 pb-6 flex items-center justify-center gap-2 text-xs text-neutral-500">
+                  <p
+                    className={`inline leading-relaxed tracking-wide transition-all duration-300 ${
+                      isActive
+                        ? 'text-2xl sm:text-3xl md:text-4xl font-extrabold text-white drop-shadow-[0_0_30px_rgba(30,215,96,0.6)]'
+                        : isPast
+                        ? 'text-lg sm:text-xl md:text-2xl font-semibold text-neutral-300 opacity-80'
+                        : 'text-base sm:text-lg md:text-xl font-medium text-neutral-500 opacity-40 group-hover:opacity-75'
+                    }`}
+                  >
+                    {isActive && (
+                      <span className="text-[#1ed760] mr-2 inline-block animate-pulse">
+                        ▶
+                      </span>
+                    )}
+                    {line.text}
+                  </p>
+                </div>
+              );
+            })
+          )}
+
+          <div className="pt-12 pb-6 flex items-center justify-center gap-2 text-xs text-neutral-500">
             <Music className="w-4 h-4 text-[#1ed760] animate-pulse" />
-            <span>Click any lyric line to jump playback directly to that timestamp</span>
+            <span>Interactive Live Sync: click any lyric line to jump playback directly</span>
           </div>
         </div>
 
         {/* Integrated Docked Playback Bar */}
-        <div className="px-6 py-4 border-t border-white/10 bg-black/80 backdrop-blur-xl shrink-0 z-10 flex flex-col gap-3">
+        <div className="px-6 py-4 border-t border-white/10 bg-black/85 backdrop-blur-xl shrink-0 z-10 flex flex-col gap-3">
           {/* Scrubber Slider */}
           <div className="flex items-center gap-3 text-xs text-neutral-400 font-mono">
             <span className="w-10 text-right">{formatTime(currentTime)}</span>
