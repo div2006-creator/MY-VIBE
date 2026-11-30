@@ -14,7 +14,14 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const u = localStorage.getItem('vibe_user');
+      return u ? JSON.parse(u) : null;
+    } catch {
+      return null;
+    }
+  });
   const [token, setToken] = useState<string | null>(localStorage.getItem('vibe_token'));
   const [isLoading, setIsLoading] = useState(true);
 
@@ -36,8 +43,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           rawUser.avatarUrl = '/minecraft-avatar.jpg';
         }
         setUser(rawUser);
+        try {
+          localStorage.setItem('vibe_user', JSON.stringify(rawUser));
+        } catch {}
       } else {
         setUser(null);
+        localStorage.removeItem('vibe_user');
       }
     } catch (err) {
       console.error('Failed to fetch user me:', err);
@@ -60,6 +71,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const data = await res.json();
     localStorage.setItem('vibe_token', data.token);
+    try {
+      localStorage.setItem('vibe_user', JSON.stringify(data.user));
+    } catch {}
     setToken(data.token);
     setUser(data.user);
     window.dispatchEvent(new CustomEvent('vibe_auth_login', { detail: { user: data.user } }));
@@ -79,6 +93,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const data = await res.json();
     localStorage.setItem('vibe_token', data.token);
+    try {
+      localStorage.setItem('vibe_user', JSON.stringify(data.user));
+    } catch {}
     setToken(data.token);
     setUser(data.user);
     window.dispatchEvent(new CustomEvent('vibe_auth_login', { detail: { user: data.user } }));
@@ -86,6 +103,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     localStorage.removeItem('vibe_token');
+    localStorage.removeItem('vibe_user');
     localStorage.removeItem('vibe_liked_song_ids');
     setToken(null);
     setUser(null);

@@ -212,13 +212,21 @@ router.post('/:id/like', authenticate, async (req, res) => {
             await prisma.likedSong.delete({
                 where: { userId_songId: { userId, songId } },
             });
-            return res.json({ liked: false, songId });
+            const remaining = await prisma.likedSong.findMany({
+                where: { userId },
+                select: { songId: true },
+            });
+            return res.json({ liked: false, songId, likedSongIds: remaining.map((r) => r.songId) });
         }
         else {
             await prisma.likedSong.create({
                 data: { userId, songId },
             });
-            return res.json({ liked: true, songId });
+            const remaining = await prisma.likedSong.findMany({
+                where: { userId },
+                select: { songId: true },
+            });
+            return res.json({ liked: true, songId, likedSongIds: remaining.map((r) => r.songId) });
         }
     }
     catch (err) {

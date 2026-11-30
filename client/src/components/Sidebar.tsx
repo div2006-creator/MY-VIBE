@@ -10,7 +10,26 @@ export const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const { playSong } = useAudio();
   const [artists, setArtists] = useState<Artist[]>([]);
+  const [userVibes, setUserVibes] = useState<any[]>([]);
   const [filterTab, setFilterTab] = useState<'all' | 'artists' | 'spaces'>('all');
+
+  const fetchUserVibes = () => {
+    const token = localStorage.getItem('vibe_token');
+    if (!token) {
+      setUserVibes([]);
+      return;
+    }
+    fetch('/api/vibes', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setUserVibes(data);
+        }
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
     fetch('/api/artists')
@@ -21,6 +40,18 @@ export const Sidebar: React.FC = () => {
         }
       })
       .catch(() => {});
+
+    fetchUserVibes();
+    const handleUpdate = () => fetchUserVibes();
+    window.addEventListener('vibe_created', handleUpdate);
+    window.addEventListener('vibe_auth_login', handleUpdate);
+    window.addEventListener('vibe_auth_logout', handleUpdate);
+
+    return () => {
+      window.removeEventListener('vibe_created', handleUpdate);
+      window.removeEventListener('vibe_auth_login', handleUpdate);
+      window.removeEventListener('vibe_auth_logout', handleUpdate);
+    };
   }, []);
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
@@ -169,6 +200,60 @@ export const Sidebar: React.FC = () => {
                 </Link>
               );
             })}
+
+            {userVibes.length > 0 && (
+              <div className="pt-2 space-y-0.5 border-t border-white/5 mt-2">
+                <div className="px-2 py-1 flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#a7a7a7]">
+                    Your Playlists ({userVibes.length})
+                  </span>
+                  <Link
+                    to="/playlists"
+                    className="text-[11px] font-semibold text-[#b3b3b3] hover:text-white hover:underline"
+                  >
+                    View all
+                  </Link>
+                </div>
+                {userVibes.map((vibe) => {
+                  const active = location.pathname === `/vibe/${vibe.id}`;
+                  return (
+                    <Link
+                      key={vibe.id}
+                      to={`/vibe/${vibe.id}`}
+                      className={`flex items-center gap-3 p-2 rounded-md transition-colors group ${
+                        active ? 'bg-[#232323]' : 'hover:bg-[#1f1f1f]'
+                      }`}
+                    >
+                      <div className="w-12 h-12 rounded-md overflow-hidden bg-[#242424] shrink-0 border border-white/5">
+                        {vibe.coverUrl ? (
+                          <img
+                            src={vibe.coverUrl}
+                            alt=""
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-[#282828] text-[#1ed760]">
+                            <Disc3 className="w-5 h-5" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`text-sm font-semibold truncate ${
+                            active ? 'text-[#1ed760]' : 'text-white'
+                          }`}
+                        >
+                          {vibe.title}
+                        </p>
+                        <p className="text-xs text-[#b3b3b3] truncate">
+                          Playlist • {vibe.songs?.length || vibe.songCount || 0} tracks
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -205,7 +290,7 @@ export const Sidebar: React.FC = () => {
                         alt=""
                         aria-label={artist.name}
                         onError={(e) => handleArtistImgError(e, artist.songs?.[0]?.coverUrl)}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover text-transparent select-none"
                       />
                       <button
                         onClick={(e) => handlePlayArtistQuick(e, artist)}

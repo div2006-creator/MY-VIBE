@@ -13,6 +13,14 @@ export const LikedSongsPage: React.FC = () => {
     fetchLikedSongs();
   }, [likedSongIds]);
 
+  useEffect(() => {
+    const handleLikeUpdate = () => {
+      fetchLikedSongs();
+    };
+    window.addEventListener('vibe_liked_updated', handleLikeUpdate);
+    return () => window.removeEventListener('vibe_liked_updated', handleLikeUpdate);
+  }, []);
+
   const fetchLikedSongs = async () => {
     const token = localStorage.getItem('vibe_token');
     let backendSongs: Song[] = [];
@@ -24,6 +32,8 @@ export const LikedSongsPage: React.FC = () => {
         const data = await res.json();
         if (Array.isArray(data)) {
           backendSongs = data;
+        } else if (Array.isArray(data?.likedSongs)) {
+          backendSongs = data.likedSongs;
         }
       }
     } catch {
@@ -47,9 +57,18 @@ export const LikedSongsPage: React.FC = () => {
     for (const s of backendSongs) songPool.set(s.id, s);
     for (const s of allCatalog) if (!songPool.has(s.id)) songPool.set(s.id, s);
 
-    const resolved = likedSongIds
-      .map((id) => songPool.get(id))
-      .filter((s): s is Song => Boolean(s));
+    let resolved: Song[] = [];
+    const targetIds = new Set<string>();
+    for (const id of likedSongIds) targetIds.add(id);
+    for (const s of backendSongs) targetIds.add(s.id);
+
+    if (targetIds.size > 0) {
+      resolved = Array.from(targetIds)
+        .map((id) => songPool.get(id))
+        .filter((s): s is Song => Boolean(s));
+    } else if (backendSongs.length > 0) {
+      resolved = backendSongs;
+    }
 
     setLikedSongs(resolved);
     setLoading(false);

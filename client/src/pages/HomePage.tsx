@@ -1126,7 +1126,7 @@ export const HomePage: React.FC = () => {
                           alt=""
                           aria-label={artist.name}
                           onError={(e) => handleArtistImgError(e, artist.songs?.[0]?.coverUrl)}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 text-transparent select-none"
                         />
                         <button
                           onClick={(e) => {
@@ -1309,7 +1309,7 @@ export const HomePage: React.FC = () => {
                       alt=""
                       aria-label={activeSpotlight.name}
                       onError={(e) => handleArtistImgError(e, activeSpotlight?.songs?.[0]?.coverUrl)}
-                      className="w-40 h-40 rounded-lg object-cover shadow-2xl shrink-0 bg-[#282828]"
+                      className="w-40 h-40 rounded-lg object-cover shadow-2xl shrink-0 bg-[#282828] text-transparent select-none"
                     />
                     <div className="flex-1 text-center sm:text-left">
                       <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4cb3ff] mb-2">
@@ -1450,7 +1450,7 @@ export const HomePage: React.FC = () => {
                       alt=""
                       aria-label={artist.name}
                       onError={(e) => handleArtistImgError(e, artist.songs?.[0]?.coverUrl)}
-                      className="w-6 h-6 rounded-full object-cover bg-[#121212]"
+                      className="w-6 h-6 rounded-full object-cover bg-[#121212] text-transparent select-none"
                     />
                     <span>{artist.name}</span>
                     <span
@@ -1479,7 +1479,7 @@ export const HomePage: React.FC = () => {
                     alt=""
                     aria-label={selectedSinger.name}
                     onError={(e) => handleArtistImgError(e, selectedSinger.songs?.[0]?.coverUrl)}
-                    className="w-16 h-16 rounded-full object-cover shadow-lg bg-[#282828]"
+                    className="w-16 h-16 rounded-full object-cover shadow-lg bg-[#282828] text-transparent select-none"
                   />
                   <div>
                     <h3 className="text-2xl font-extrabold text-white">
