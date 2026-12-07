@@ -13,6 +13,9 @@ interface AudioContextType {
   volume: number;
   isShuffle: boolean;
   isRepeat: 'off' | 'all' | 'one';
+  isAutoplay: boolean;
+  autoplayReason: string | null;
+  recommendedSongs: Song[];
   activeVibe: Vibe | null;
   isReliveModalOpen: boolean;
   isLyricsOpen: boolean;
@@ -22,6 +25,8 @@ interface AudioContextType {
   remainingSleepSeconds: number | null;
   playSong: (song: Song, vibe?: Vibe, playlist?: Song[]) => void;
   playVibe: (vibe: Vibe, startSongIndex?: number) => void;
+  playPersonalizedMix: (startIndex?: number) => Promise<void>;
+  refreshRecommendations: (seedSongId?: string) => Promise<void>;
   togglePlay: () => void;
   nextSong: () => void;
   prevSong: () => void;
@@ -29,6 +34,7 @@ interface AudioContextType {
   setVolume: (vol: number) => void;
   toggleShuffle: () => void;
   toggleRepeat: () => void;
+  toggleAutoplay: () => void;
   openReliveModal: (vibe?: Vibe) => void;
   closeReliveModal: () => void;
   toggleLyrics: () => void;
@@ -48,6 +54,17 @@ const AudioContext = createContext<AudioContextType | undefined>(undefined);
 const getLikedStorageKey = (userId?: string | null) =>
   userId ? `vibe_liked_song_ids_${userId}` : 'vibe_liked_song_ids_guest';
 
+const getAutoplayStorageKey = (userId?: string | null) =>
+  userId ? `vibe_autoplay_${userId}` : 'vibe_autoplay_guest';
+
+const extractGenreWords = (genre?: string | null): string[] => {
+  if (!genre) return [];
+  return genre
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3);
+};
+
 export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, token } = useAuth();
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
@@ -59,6 +76,21 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [volume, setVolumeState] = useState(0.8);
   const [isShuffle, setIsShuffle] = useState(false);
   const [isRepeat, setIsRepeat] = useState<'off' | 'all' | 'one'>('off');
+  const [isAutoplay, setIsAutoplay] = useState<boolean>(() => {
+    try {
+      let activeUserId = user?.id;
+      if (!activeUserId) {
+        const cached = localStorage.getItem('vibe_user');
+        if (cached) activeUserId = JSON.parse(cached).id;
+      }
+      const saved = localStorage.getItem(getAutoplayStorageKey(activeUserId));
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [autoplayReason, setAutoplayReason] = useState<string | null>(null);
+  const [recommendedSongs, setRecommendedSongs] = useState<Song[]>([]);
   const [activeVibe, setActiveVibe] = useState<Vibe | null>(null);
   const [isReliveModalOpen, setIsReliveModalOpen] = useState(false);
   const [isLyricsOpen, setIsLyricsOpen] = useState(false);
@@ -90,17 +122,98 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Synchronized state references to prevent stale closure bugs in HTML5 audio listeners
   const queueRef = useRef<Song[]>([]);
   const currentIndexRef = useRef<number>(0);
+  const currentSongRef = useRef<Song | null>(null);
+  const isPlayingRef = useRef<boolean>(false);
   const isShuffleRef = useRef<boolean>(false);
   const isRepeatRef = useRef<'off' | 'all' | 'one'>('off');
+  const isAutoplayRef = useRef<boolean>(isAutoplay);
   const activeVibeRef = useRef<Vibe | null>(null);
   const allSongsRef = useRef<Song[]>([]);
+  const likedSongIdsRef = useRef<string[]>(likedSongIds);
+  const sessionPlayedIdsRef = useRef<string[]>([]);
+  const hasLoggedInitialStandbyRef = useRef<boolean>(false);
   const handleSongEndedRef = useRef<() => void>(() => {});
 
   useEffect(() => { queueRef.current = queue; }, [queue]);
   useEffect(() => { currentIndexRef.current = currentIndex; }, [currentIndex]);
+  useEffect(() => { currentSongRef.current = currentSong; }, [currentSong]);
+  useEffect(() => { isPlayingRef.current = isPlaying; }, [isPlaying]);
   useEffect(() => { isShuffleRef.current = isShuffle; }, [isShuffle]);
   useEffect(() => { isRepeatRef.current = isRepeat; }, [isRepeat]);
+  useEffect(() => { isAutoplayRef.current = isAutoplay; }, [isAutoplay]);
   useEffect(() => { activeVibeRef.current = activeVibe; }, [activeVibe]);
+  useEffect(() => { likedSongIdsRef.current = likedSongIds; }, [likedSongIds]);
+
+  const buildLocalActivityQueue = (seedSong: Song | null, excludeIds: string[] = [], limit = 20): Song[] => {
+    const catalog = allSongsRef.current;
+    if (catalog.length === 0) return [];
+    const excludeSet = new Set(excludeIds);
+    if (seedSong) excludeSet.add(seedSong.id);
+
+    const likedSet = new Set(likedSongIdsRef.current);
+    const likedArtists = new Set(
+      catalog.filter((s) => likedSet.has(s.id)).map((s) => s.artist.toLowerCase())
+    );
+    const seedTokens = seedSong ? new Set(extractGenreWords(seedSong.genre)) : new Set<string>();
+
+    const scored = catalog
+      .filter((s) => !excludeSet.has(s.id))
+      .map((s) => {
+        let score = Math.random() * 2;
+        if (likedSet.has(s.id)) score += 4;
+        if (likedArtists.has(s.artist.toLowerCase())) score += 5;
+        if (seedSong) {
+          if (s.artist.toLowerCase() === seedSong.artist.toLowerCase()) score += 6;
+          if (s.genre && seedSong.genre && s.genre.toLowerCase() === seedSong.genre.toLowerCase()) {
+            score += 7;
+          } else {
+            for (const w of extractGenreWords(s.genre)) {
+              if (seedTokens.has(w)) score += 3.5;
+            }
+          }
+        }
+        return { song: s, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    return scored.slice(0, limit).map((item) => item.song);
+  };
+
+  const fetchRecommendationsFromApi = async (
+    seedSongId?: string,
+    excludeIds: string[] = [],
+    limit = 25
+  ): Promise<{ tracks: Song[]; reason: string | null }> => {
+    const activeToken = token || localStorage.getItem('vibe_token');
+    const params = new URLSearchParams();
+    if (seedSongId) params.set('seedSongId', seedSongId);
+    if (excludeIds.length > 0) params.set('excludeIds', excludeIds.slice(-30).join(','));
+    params.set('limit', String(limit));
+
+    try {
+      const res = await fetch(`/api/songs/recommendations?${params.toString()}`, {
+        headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
+      });
+      if (!res.ok) throw new Error('Failed to fetch recommendations');
+      const data = await res.json();
+      if (Array.isArray(data?.tracks)) {
+        return { tracks: data.tracks, reason: data.reason || null };
+      }
+    } catch (err) {
+      console.warn('Smart recommendations API fallback:', err);
+    }
+    return { tracks: [], reason: null };
+  };
+
+  const refreshRecommendations = async (seedSongId?: string) => {
+    const { tracks, reason } = await fetchRecommendationsFromApi(seedSongId, [], 24);
+    if (tracks.length > 0) {
+      setRecommendedSongs(tracks);
+      if (reason) setAutoplayReason(reason);
+    } else if (allSongsRef.current.length > 0) {
+      setRecommendedSongs(buildLocalActivityQueue(currentSongRef.current, [], 20));
+    }
+  };
 
   useEffect(() => {
     const audio = new Audio();
@@ -129,16 +242,26 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     audioRef.current = audio;
 
-    // Pre-seed first song into standby needle dock & cache all songs catalog
-    fetch('/api/songs')
-      .then((r) => r.json())
-      .then((songs: Song[]) => {
+    // Pre-seed catalog & personalized standby track
+    Promise.all([
+      fetch('/api/songs').then((r) => r.json()).catch(() => []),
+      fetchRecommendationsFromApi(undefined, [], 25),
+    ])
+      .then(([songs, rec]) => {
         if (Array.isArray(songs) && songs.length > 0) {
           allSongsRef.current = songs;
+        }
+        const preferredList = rec.tracks.length > 0 ? rec.tracks : songs;
+        if (rec.tracks.length > 0) {
+          setRecommendedSongs(rec.tracks);
+          if (rec.reason) setAutoplayReason(rec.reason);
+        }
+
+        if (Array.isArray(preferredList) && preferredList.length > 0) {
+          setQueue((prevQ) => (prevQ.length > 0 ? prevQ : preferredList));
           setCurrentSong((prev) => {
             if (prev) return prev;
-            const bieber = songs.find((s) => s.artist.includes('Bieber'));
-            const initial = bieber || songs[0];
+            const initial = preferredList[0];
             audio.src = initial.audioUrl;
             return initial;
           });
@@ -152,6 +275,41 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, []);
+
+  // Re-sync personalized recommendations & autoplay preference when user/account changes
+  useEffect(() => {
+    let activeUserId = user?.id;
+    if (!activeUserId) {
+      try {
+        const cached = localStorage.getItem('vibe_user');
+        if (cached) activeUserId = JSON.parse(cached).id;
+      } catch {}
+    }
+
+    try {
+      const savedAuto = localStorage.getItem(getAutoplayStorageKey(activeUserId));
+      setIsAutoplay(savedAuto === null ? true : savedAuto === 'true');
+    } catch {
+      setIsAutoplay(true);
+    }
+
+    fetchRecommendationsFromApi(undefined, [], 25).then(({ tracks, reason }) => {
+      if (tracks.length > 0) {
+        setRecommendedSongs(tracks);
+        if (reason) setAutoplayReason(reason);
+
+        if (!isPlayingRef.current && audioRef.current) {
+          setQueue(tracks);
+          queueRef.current = tracks;
+          setCurrentIndex(0);
+          currentIndexRef.current = 0;
+          setCurrentSong(tracks[0]);
+          audioRef.current.src = tracks[0].audioUrl;
+          hasLoggedInitialStandbyRef.current = false;
+        }
+      }
+    });
+  }, [user?.id, token]);
 
   const handleSongEnded = () => {
     const repeatMode = isRepeatRef.current;
@@ -168,10 +326,21 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
   handleSongEndedRef.current = handleSongEnded;
 
+  const trackSessionPlay = (songId: string) => {
+    const updated = [...sessionPlayedIdsRef.current.filter((id) => id !== songId), songId].slice(-30);
+    sessionPlayedIdsRef.current = updated;
+  };
+
   const playSong = (song: Song, vibe?: Vibe, playlist?: Song[]) => {
+    trackSessionPlay(song.id);
+    hasLoggedInitialStandbyRef.current = true;
+
     if (vibe) {
       setActiveVibe(vibe);
       activeVibeRef.current = vibe;
+    } else if (!playlist) {
+      setActiveVibe(null);
+      activeVibeRef.current = null;
     }
 
     if (playlist && playlist.length > 0) {
@@ -182,23 +351,30 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setCurrentIndex(chosenIdx);
       currentIndexRef.current = chosenIdx;
     } else {
-      // If no playlist provided, ensure queue has allSongs or continues smoothly
-      setQueue((prev) => {
-        let updatedQ: Song[];
-        if (prev.length === 0 && allSongsRef.current.length > 0) {
-          updatedQ = allSongsRef.current;
-        } else if (!prev.some((s) => s.id === song.id)) {
-          updatedQ = [song, ...prev];
-        } else {
-          updatedQ = prev;
-        }
-        queueRef.current = updatedQ;
-        const idx = updatedQ.findIndex((s) => s.id === song.id);
-        const chosenIdx = idx !== -1 ? idx : 0;
-        setCurrentIndex(chosenIdx);
-        currentIndexRef.current = chosenIdx;
-        return updatedQ;
-      });
+      // Build an instant activity-matched queue starting with the selected song
+      const localNext = buildLocalActivityQueue(song, sessionPlayedIdsRef.current, 18);
+      const immediateQueue = [song, ...localNext];
+      setQueue(immediateQueue);
+      queueRef.current = immediateQueue;
+      setCurrentIndex(0);
+      currentIndexRef.current = 0;
+
+      // Asynchronously upgrade trailing queue with backend listening-activity recommendations
+      if (isAutoplayRef.current) {
+        fetchRecommendationsFromApi(song.id, [song.id, ...sessionPlayedIdsRef.current], 20).then(
+          ({ tracks, reason }) => {
+            if (tracks.length > 0 && currentSongRef.current?.id === song.id) {
+              const filtered = tracks.filter((t) => t.id !== song.id);
+              const smartQueue = [song, ...filtered];
+              setQueue(smartQueue);
+              queueRef.current = smartQueue;
+              setCurrentIndex(0);
+              currentIndexRef.current = 0;
+              if (reason) setAutoplayReason(reason);
+            }
+          }
+        );
+      }
     }
 
     setCurrentSong(song);
@@ -223,6 +399,8 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setCurrentIndex(startSongIndex);
     currentIndexRef.current = startSongIndex;
     const targetSong = vibe.songs[startSongIndex];
+    trackSessionPlay(targetSong.id);
+    hasLoggedInitialStandbyRef.current = true;
     setCurrentSong(targetSong);
 
     confetti({
@@ -243,6 +421,17 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  const playPersonalizedMix = async (startIndex = 0) => {
+    const { tracks, reason } = await fetchRecommendationsFromApi(undefined, [], 25);
+    const list = tracks.length > 0 ? tracks : recommendedSongs.length > 0 ? recommendedSongs : allSongsRef.current;
+    if (list.length === 0) return;
+    if (reason) setAutoplayReason(reason);
+    setActiveVibe(null);
+    activeVibeRef.current = null;
+    const safeIdx = startIndex >= 0 && startIndex < list.length ? startIndex : 0;
+    playSong(list[safeIdx], undefined, list);
+  };
+
   const togglePlay = () => {
     if (!audioRef.current || !currentSong) return;
     if (isPlaying) {
@@ -251,14 +440,61 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } else {
       audioRef.current.play().then(() => {
         setIsPlaying(true);
+        if (!hasLoggedInitialStandbyRef.current) {
+          hasLoggedInitialStandbyRef.current = true;
+          trackSessionPlay(currentSong.id);
+          logListenHistory(currentSong.id, activeVibeRef.current?.id);
+        }
       }).catch(console.warn);
     }
+  };
+
+  const playResolvedTrack = (track: Song) => {
+    trackSessionPlay(track.id);
+    hasLoggedInitialStandbyRef.current = true;
+    setCurrentSong(track);
+    if (audioRef.current) {
+      audioRef.current.src = track.audioUrl;
+      audioRef.current.play().then(() => {
+        setIsPlaying(true);
+        logListenHistory(track.id, activeVibeRef.current?.id);
+      }).catch((err) => {
+        console.warn('Auto play next song error:', err);
+        setIsPlaying(false);
+      });
+    }
+  };
+
+  const triggerSmartAutoplayNext = async () => {
+    const seedId = currentSongRef.current?.id;
+    const excludeIds = sessionPlayedIdsRef.current;
+    const { tracks, reason } = await fetchRecommendationsFromApi(seedId, excludeIds, 18);
+    if (reason) setAutoplayReason(reason);
+
+    const fallback = buildLocalActivityQueue(currentSongRef.current, excludeIds, 18);
+    const candidates = tracks.length > 0 ? tracks : fallback.length > 0 ? fallback : allSongsRef.current;
+    if (candidates.length === 0) return;
+
+    const existingIds = new Set(queueRef.current.map((s) => s.id));
+    const freshTracks = candidates.filter((t) => !existingIds.has(t.id));
+    const additions = freshTracks.length > 0 ? freshTracks : candidates;
+
+    const newQueue = [...queueRef.current, ...additions];
+    const nextIdx = queueRef.current.length;
+    setQueue(newQueue);
+    queueRef.current = newQueue;
+    setCurrentIndex(nextIdx);
+    currentIndexRef.current = nextIdx;
+    setRecommendedSongs(candidates);
+    playResolvedTrack(newQueue[nextIdx]);
   };
 
   const nextSong = () => {
     const currentQueue = queueRef.current;
     if (currentQueue.length === 0) {
-      if (allSongsRef.current.length > 0) {
+      if (isAutoplayRef.current) {
+        triggerSmartAutoplayNext();
+      } else if (allSongsRef.current.length > 0) {
         const nextS = allSongsRef.current[Math.floor(Math.random() * allSongsRef.current.length)];
         playSong(nextS, undefined, allSongsRef.current);
       }
@@ -267,10 +503,24 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     let nextIdx = currentIndexRef.current + 1;
     if (isShuffleRef.current) {
-      nextIdx = Math.floor(Math.random() * currentQueue.length);
+      if (currentQueue.length > 1) {
+        do {
+          nextIdx = Math.floor(Math.random() * currentQueue.length);
+        } while (nextIdx === currentIndexRef.current);
+      } else if (isAutoplayRef.current) {
+        triggerSmartAutoplayNext();
+        return;
+      } else {
+        nextIdx = 0;
+      }
     } else if (nextIdx >= currentQueue.length) {
-      // Loop back to index 0 so music continues seamlessly
-      nextIdx = 0;
+      if (isRepeatRef.current === 'all' || !isAutoplayRef.current) {
+        nextIdx = 0;
+      } else {
+        // Smart Autoplay: seamlessly extend playback based on user's listening activity
+        triggerSmartAutoplayNext();
+        return;
+      }
     }
 
     currentIndexRef.current = nextIdx;
@@ -278,17 +528,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const nextS = currentQueue[nextIdx];
     if (nextS) {
-      setCurrentSong(nextS);
-      if (audioRef.current) {
-        audioRef.current.src = nextS.audioUrl;
-        audioRef.current.play().then(() => {
-          setIsPlaying(true);
-          logListenHistory(nextS.id, activeVibeRef.current?.id);
-        }).catch((err) => {
-          console.warn('Auto play next song error:', err);
-          setIsPlaying(false);
-        });
-      }
+      playResolvedTrack(nextS);
     }
   };
 
@@ -301,14 +541,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setCurrentIndex(prevIdx);
     const prevS = currentQueue[prevIdx];
     if (prevS) {
-      setCurrentSong(prevS);
-      if (audioRef.current) {
-        audioRef.current.src = prevS.audioUrl;
-        audioRef.current.play().then(() => {
-          setIsPlaying(true);
-          logListenHistory(prevS.id, activeVibeRef.current?.id);
-        }).catch(console.warn);
-      }
+      playResolvedTrack(prevS);
     }
   };
 
@@ -333,6 +566,23 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (prev === 'off') return 'all';
       if (prev === 'all') return 'one';
       return 'off';
+    });
+  };
+
+  const toggleAutoplay = () => {
+    setIsAutoplay((prev) => {
+      const next = !prev;
+      let activeUserId = user?.id;
+      if (!activeUserId) {
+        try {
+          const cached = localStorage.getItem('vibe_user');
+          if (cached) activeUserId = JSON.parse(cached).id;
+        } catch {}
+      }
+      try {
+        localStorage.setItem(getAutoplayStorageKey(activeUserId), String(next));
+      } catch {}
+      return next;
     });
   };
 
@@ -546,6 +796,9 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         volume,
         isShuffle,
         isRepeat,
+        isAutoplay,
+        autoplayReason,
+        recommendedSongs,
         activeVibe,
         isReliveModalOpen,
         isLyricsOpen,
@@ -555,6 +808,8 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         remainingSleepSeconds,
         playSong,
         playVibe,
+        playPersonalizedMix,
+        refreshRecommendations,
         togglePlay,
         nextSong,
         prevSong,
@@ -562,6 +817,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setVolume,
         toggleShuffle,
         toggleRepeat,
+        toggleAutoplay,
         openReliveModal,
         closeReliveModal,
         toggleLyrics,

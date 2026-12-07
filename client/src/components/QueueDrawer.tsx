@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, ListMusic, Trash2, Play, Disc } from 'lucide-react';
+import { X, ListMusic, Trash2, Play, Disc, Infinity as InfinityIcon, Sparkles } from 'lucide-react';
 import { useAudio } from '../context/AudioContext';
 
 interface QueueDrawerProps {
@@ -8,7 +8,19 @@ interface QueueDrawerProps {
 }
 
 export const QueueDrawer: React.FC<QueueDrawerProps> = ({ isOpen, onClose }) => {
-  const { queue, currentIndex, currentSong, playSong, removeFromQueue, clearQueue, isPlaying } = useAudio();
+  const {
+    queue,
+    currentIndex,
+    currentSong,
+    playSong,
+    removeFromQueue,
+    clearQueue,
+    isPlaying,
+    isAutoplay,
+    toggleAutoplay,
+    autoplayReason,
+    playPersonalizedMix,
+  } = useAudio();
 
   if (!isOpen) return null;
 
@@ -54,6 +66,44 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ isOpen, onClose }) => 
             className="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Smart Autoplay Control Banner */}
+      <div className="px-5 py-3 border-b border-white/10 bg-[#181818] flex items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <InfinityIcon className={`w-4 h-4 shrink-0 ${isAutoplay ? 'text-[#1ed760]' : 'text-[#b3b3b3]'}`} />
+            <span className="text-xs font-bold text-white">Smart Activity Autoplay</span>
+          </div>
+          <p className="text-[11px] text-[#b3b3b3] truncate mt-0.5">
+            {isAutoplay
+              ? autoplayReason || 'Plays tracks matching your listening activity'
+              : 'Autoplay paused • Queue will loop when finished'}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => playPersonalizedMix()}
+            className="px-2.5 py-1 rounded-full bg-[#1ed760]/15 hover:bg-[#1ed760]/25 text-[#1ed760] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+            title="Start personalized mix from listening activity"
+          >
+            <Sparkles className="w-3 h-3" />
+            <span>Mix</span>
+          </button>
+          <button
+            onClick={toggleAutoplay}
+            className={`w-10 h-5 rounded-full transition-colors relative cursor-pointer ${
+              isAutoplay ? 'bg-[#1ed760]' : 'bg-white/20'
+            }`}
+            title={isAutoplay ? 'Disable Smart Autoplay' : 'Enable Smart Autoplay'}
+          >
+            <span
+              className={`absolute top-0.5 w-4 h-4 rounded-full bg-black transition-transform ${
+                isAutoplay ? 'translate-x-5 left-0' : 'translate-x-0.5 left-0'
+              }`}
+            />
           </button>
         </div>
       </div>

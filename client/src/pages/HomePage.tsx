@@ -15,14 +15,28 @@ import {
   Disc3,
   Clock,
   BadgeCheck,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import type { Artist, Song } from '../types';
 import { useAudio } from '../context/AudioContext';
+import { useAuth } from '../context/AuthContext';
 import { getArtistAvatar, handleArtistImgError, handleTrackImgError } from '../utils/mediaFallback';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
-  const { playSong, currentSong, toggleLike, isLiked, isPlaying } = useAudio();
+  const { user, token } = useAuth();
+  const {
+    playSong,
+    currentSong,
+    toggleLike,
+    isLiked,
+    isPlaying,
+    recommendedSongs,
+    autoplayReason,
+    playPersonalizedMix,
+    refreshRecommendations,
+  } = useAudio();
 
   const [artists, setArtists] = useState<Artist[]>([]);
   const [allSongs, setAllSongs] = useState<Song[]>([]);
@@ -324,16 +338,38 @@ export const HomePage: React.FC = () => {
       }
       : undefined);
 
+  const recentStorageKey = user?.id ? `vibe_recent_played_${user.id}` : 'vibe_recent_played_guest';
+
   useEffect(() => {
-    if (allSongs.length > 0) {
+    if (allSongs.length === 0) return;
+
+    const loadRecent = async () => {
+      const activeToken = token || localStorage.getItem('vibe_token');
+      if (activeToken) {
+        try {
+          const res = await fetch('/api/songs/recently-played', {
+            headers: { Authorization: `Bearer ${activeToken}` },
+          });
+          if (res.ok) {
+            const data: Song[] = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              setRecentPlayed(data.slice(0, 4));
+              return;
+            }
+          }
+        } catch {
+          // fallback to user-scoped localStorage
+        }
+      }
+
       try {
-        const saved = localStorage.getItem('vibe_recent_played');
+        const saved = localStorage.getItem(recentStorageKey);
         if (saved) {
           const ids: string[] = JSON.parse(saved);
           const found = ids
             .map((id) => allSongs.find((s) => s.id === id))
             .filter(Boolean) as Song[];
-          if (found.length >= 4) {
+          if (found.length > 0) {
             setRecentPlayed(found.slice(0, 4));
             return;
           }
@@ -342,25 +378,21 @@ export const HomePage: React.FC = () => {
         // ignore
       }
 
-      const bieber = allSongs.find((s) => s.artist.includes('Bieber'));
-      const arijit = allSongs.find((s) => s.artist.includes('Arijit'));
-      const dhanda = allSongs.find((s) => s.artist.includes('Dhanda'));
-      const honey =
-        allSongs.find((s) => s.artist.includes('Honey Singh')) || allSongs[0];
+      const fallbackSource = recommendedSongs.length > 0 ? recommendedSongs : allSongs;
+      setRecentPlayed(fallbackSource.slice(0, 4));
+    };
 
-      const defaults = [bieber, arijit, dhanda, honey].filter(Boolean) as Song[];
-      setRecentPlayed(defaults.slice(0, 4));
-    }
-  }, [allSongs]);
+    loadRecent();
+  }, [allSongs, user?.id, token]);
 
   useEffect(() => {
-    if (currentSong && allSongs.length > 0) {
+    if (currentSong && isPlaying && allSongs.length > 0) {
       setRecentPlayed((prev) => {
         const filtered = prev.filter((s) => s.id !== currentSong.id);
         const updated = [currentSong, ...filtered].slice(0, 4);
         try {
           localStorage.setItem(
-            'vibe_recent_played',
+            recentStorageKey,
             JSON.stringify(updated.map((s) => s.id))
           );
         } catch {
@@ -369,7 +401,19 @@ export const HomePage: React.FC = () => {
         return updated;
       });
     }
-  }, [currentSong, allSongs]);
+  }, [currentSong?.id, isPlaying, allSongs, recentStorageKey]);
+
+  useEffect(() => {
+    const handleActivityChange = () => {
+      refreshRecommendations();
+    };
+    window.addEventListener('vibe_song_played', handleActivityChange);
+    window.addEventListener('vibe_liked_updated', handleActivityChange);
+    return () => {
+      window.removeEventListener('vibe_song_played', handleActivityChange);
+      window.removeEventListener('vibe_liked_updated', handleActivityChange);
+    };
+  }, []);
 
   const mobilePlaylists = [
     {
@@ -635,6 +679,31 @@ export const HomePage: React.FC = () => {
             })}
           </section>
 
+          {/* Smart Activity Mix Mobile Card */}
+          {recommendedSongs.length > 0 && (
+            <section
+              onClick={() => playPersonalizedMix(0)}
+              className="bg-gradient-to-r from-[#1ed760]/25 via-[#181818] to-[#181818] border border-[#1ed760]/30 rounded-xl p-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.98] transition-all"
+            >
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-12 h-12 rounded-lg bg-[#1ed760] text-black flex items-center justify-center shrink-0 shadow-lg">
+                  <Sparkles className="w-6 h-6" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-extrabold text-white truncate">
+                    Daily Activity Mix
+                  </h3>
+                  <p className="text-[11px] text-[#b3b3b3] truncate">
+                    {autoplayReason || 'Auto-plays based on your listening activity'}
+                  </p>
+                </div>
+              </div>
+              <div className="w-9 h-9 rounded-full bg-[#1ed760] text-black flex items-center justify-center shrink-0 shadow-md">
+                <Play className="w-4 h-4 fill-black ml-0.5" />
+              </div>
+            </section>
+          )}
+
           {/* Made For You Mobile Cards */}
           <section className="space-y-3">
             <h2 className="text-lg font-extrabold text-white">Made for you</h2>
@@ -832,6 +901,38 @@ export const HomePage: React.FC = () => {
                   <Play className="w-4 h-4 fill-black ml-0.5" />
                 </div>
               </Link>
+
+              {/* Quick Card: Daily Activity Mix */}
+              {recommendedSongs.length > 0 && (
+                <div
+                  onClick={() => playPersonalizedMix(0)}
+                  className="flex items-center justify-between bg-gradient-to-r from-[#1ed760]/25 to-white/10 hover:to-white/20 rounded-md overflow-hidden transition-all duration-200 group cursor-pointer h-16 border border-[#1ed760]/20"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1 h-full">
+                    <div className="w-16 h-16 bg-gradient-to-br from-[#1db954] to-[#0f5b29] flex items-center justify-center shrink-0">
+                      <Sparkles className="w-7 h-7 text-white" />
+                    </div>
+                    <div className="min-w-0 flex-1 pr-2">
+                      <span className="font-bold text-sm text-white truncate block">
+                        Your Activity Mix
+                      </span>
+                      <span className="text-[11px] text-[#b3b3b3] truncate block">
+                        Smart Autoplay Radio
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      playPersonalizedMix(0);
+                    }}
+                    className="w-10 h-10 rounded-full bg-[#1ed760] text-black flex items-center justify-center mr-3 shadow-xl opacity-0 group-hover:opacity-100 scale-95 group-hover:scale-100 transition-all duration-200 hover:scale-105 shrink-0 cursor-pointer"
+                    title="Play Your Activity Mix"
+                  >
+                    <Play className="w-4 h-4 fill-black ml-0.5" />
+                  </button>
+                </div>
+              )}
 
               {/* Quick Card: Sacred Bhajans */}
               <div
@@ -1060,6 +1161,45 @@ export const HomePage: React.FC = () => {
               )}
             </div>
           </section>
+
+          {/* 2.5 PICKED FOR YOUR LISTENING ACTIVITY */}
+          {recommendedSongs.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-[#1ed760]" />
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                      Picked For Your Listening Activity
+                    </h2>
+                  </div>
+                  <p className="text-xs text-[#b3b3b3] mt-0.5">
+                    {autoplayReason || 'Automatically plays next tracks matching your taste & recent history'}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => refreshRecommendations()}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-all cursor-pointer"
+                    title="Refresh personalized picks"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Refresh</span>
+                  </button>
+                  <button
+                    onClick={() => playPersonalizedMix(0)}
+                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#1ed760] hover:bg-[#3be477] text-black text-xs font-bold shadow-lg transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-black" />
+                    <span>Play Activity Mix</span>
+                  </button>
+                </div>
+              </div>
+
+              {renderTrackCardGrid(recommendedSongs.slice(0, 8), recommendedSongs)}
+            </section>
+          )}
 
           {/* 3. POPULAR ARTISTS (CIRCULAR CARDS WITH FLOATING GREEN PLAY) */}
           <section className="space-y-4">

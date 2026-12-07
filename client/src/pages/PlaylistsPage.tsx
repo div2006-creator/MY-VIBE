@@ -36,7 +36,7 @@ export const PlaylistsPage: React.FC = () => {
           setUserPlaylists(parsed);
         }
       }
-    } catch {}
+    } catch { }
 
     fetch('/api/songs')
       .then((res) => res.json())
@@ -108,7 +108,7 @@ export const PlaylistsPage: React.FC = () => {
           setUserPlaylists(mapped);
           try {
             localStorage.setItem(storageKey, JSON.stringify(mapped));
-          } catch {}
+          } catch { }
         }
       })
       .catch((err) => {
@@ -164,7 +164,7 @@ export const PlaylistsPage: React.FC = () => {
           setUserPlaylists(updated);
           try {
             localStorage.setItem(storageKey, JSON.stringify(updated));
-          } catch {}
+          } catch { }
           setNewTitle('');
           setNewDesc('');
           setSelectedSongIds([]);
@@ -192,7 +192,7 @@ export const PlaylistsPage: React.FC = () => {
     setUserPlaylists(updated);
     try {
       localStorage.setItem(storageKey, JSON.stringify(updated));
-    } catch {}
+    } catch { }
     setNewTitle('');
     setNewDesc('');
     setSelectedSongIds([]);
@@ -217,12 +217,12 @@ export const PlaylistsPage: React.FC = () => {
     setUserPlaylists(updated);
     try {
       localStorage.setItem(storageKey, JSON.stringify(updated));
-    } catch {}
+    } catch { }
   };
 
   return (
     <div className="min-h-full pb-28 lg:pb-12 max-w-7xl mx-auto px-4 md:px-8 pt-6 space-y-8 select-none">
-      
+
       {/* Page Title */}
       <div className="bg-gradient-to-r from-[#1ed760]/20 via-[#181818] to-[#181818] p-6 md:p-8 rounded-2xl border border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
         <div>
@@ -294,9 +294,8 @@ export const PlaylistsPage: React.FC = () => {
                               setSelectedSongIds([...selectedSongIds, s.id]);
                             }
                           }}
-                          className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${
-                            selected ? 'bg-[#1ed760]/20 text-[#1ed760]' : 'hover:bg-white/5 text-white'
-                          }`}
+                          className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${selected ? 'bg-[#1ed760]/20 text-[#1ed760]' : 'hover:bg-white/5 text-white'
+                            }`}
                         >
                           <img src={s.coverUrl} alt="" className="w-8 h-8 rounded object-cover" />
                           <div className="min-w-0 flex-1 text-left">

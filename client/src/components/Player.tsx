@@ -14,6 +14,7 @@ import {
   Sliders,
   Moon,
   Heart,
+  Infinity as InfinityIcon,
 } from 'lucide-react';
 import { useAudio } from '../context/AudioContext';
 import { QueueDrawer } from './QueueDrawer';
@@ -30,6 +31,8 @@ export const Player: React.FC = () => {
     volume,
     isShuffle,
     isRepeat,
+    isAutoplay,
+    autoplayReason,
     activeVibe,
     remainingSleepSeconds,
     togglePlay,
@@ -39,6 +42,7 @@ export const Player: React.FC = () => {
     setVolume,
     toggleShuffle,
     toggleRepeat,
+    toggleAutoplay,
     openReliveModal,
     isLyricsOpen,
     toggleLyrics,
@@ -263,6 +267,23 @@ export const Player: React.FC = () => {
                 <span className="absolute -top-1 -right-1 text-[9px] font-bold text-[#1ed760]">
                   1
                 </span>
+              )}
+            </button>
+
+            <button
+              onClick={toggleAutoplay}
+              className={`relative p-1 transition-colors cursor-pointer ${
+                isAutoplay ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white'
+              }`}
+              title={
+                isAutoplay
+                  ? `Smart Autoplay ON${autoplayReason ? ` (${autoplayReason})` : ''}`
+                  : 'Smart Autoplay OFF (click to auto-play tracks matching your listening activity)'
+              }
+            >
+              <InfinityIcon className="w-4 h-4" />
+              {isAutoplay && (
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#1ed760]" />
               )}
             </button>
           </div>
