@@ -166,15 +166,19 @@ export const LikedSongsPage: React.FC = () => {
                 return (
                   <div
                     key={song.id}
-                    onClick={() => {
-                      if (isCurrent) togglePlay();
-                      else playSong(song, undefined, likedSongs);
-                    }}
+                    onClick={() => playSong(song, undefined, likedSongs)}
                     className={`grid grid-cols-12 gap-4 px-3 sm:px-4 py-2 rounded-md hover:bg-white/10 cursor-pointer transition-colors group items-center ${
                       isCurrent ? 'bg-white/10' : ''
                     }`}
                   >
-                    <div className="col-span-1 flex items-center justify-center text-sm text-[#b3b3b3] tabular-nums">
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (isCurrent) togglePlay();
+                        else playSong(song, undefined, likedSongs);
+                      }}
+                      className="col-span-1 flex items-center justify-center text-sm text-[#b3b3b3] tabular-nums"
+                    >
                       {isCurrent && isPlaying ? (
                         <Pause className="w-4 h-4 text-[#1ed760] fill-current" />
                       ) : (

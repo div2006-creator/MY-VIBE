@@ -230,7 +230,7 @@ export const LyricsModal: React.FC = () => {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center transition-all duration-300 ${
+      className={`fixed inset-0 z-[60] flex items-center justify-center transition-all duration-300 ${
         isFullScreen
           ? 'p-0 bg-black'
           : 'p-3 sm:p-6 bg-black/85 backdrop-blur-2xl'
@@ -488,9 +488,9 @@ export const LyricsModal: React.FC = () => {
           </div>
 
           {/* Controls Bottom Row */}
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-2 sm:gap-4">
             {/* Left: Like & Info */}
-            <div className="flex items-center gap-3 min-w-[140px]">
+            <div className="flex items-center gap-2 sm:gap-3 sm:min-w-[140px]">
               <button
                 onClick={() => toggleLike(currentSong.id)}
                 className="p-2 rounded-full hover:bg-white/10 text-neutral-400 hover:text-white transition-all cursor-pointer"
@@ -511,7 +511,7 @@ export const LyricsModal: React.FC = () => {
             </div>
 
             {/* Center: Playback Controls */}
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               <button
                 onClick={toggleShuffle}
                 className={`p-2 rounded-full hover:bg-white/10 transition-colors ${
@@ -562,7 +562,7 @@ export const LyricsModal: React.FC = () => {
             </div>
 
             {/* Right: Volume Slider */}
-            <div className="flex items-center gap-2 min-w-[140px] justify-end">
+            <div className="flex items-center gap-2 sm:min-w-[140px] justify-end">
               <button
                 onClick={handleToggleMute}
                 className="p-1.5 text-neutral-400 hover:text-white transition-colors"
@@ -585,7 +585,7 @@ export const LyricsModal: React.FC = () => {
                   setVolume(val);
                   if (val > 0 && isMuted) setIsMuted(false);
                 }}
-                className="w-16 sm:w-20 h-1 accent-[#1ed760] bg-neutral-800 rounded-lg cursor-pointer"
+                className="hidden sm:block w-20 h-1 accent-[#1ed760] bg-neutral-800 rounded-lg cursor-pointer"
               />
             </div>
           </div>

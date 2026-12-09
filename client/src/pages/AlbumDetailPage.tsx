@@ -130,15 +130,19 @@ export const AlbumDetailPage: React.FC = () => {
             return (
               <div
                 key={song.id}
-                onClick={() => {
-                  if (isCurrent) togglePlay();
-                  else playSong(song, undefined, album.songs);
-                }}
+                onClick={() => playSong(song, undefined, album.songs)}
                 className={`group grid grid-cols-12 gap-4 items-center px-4 py-2.5 rounded-md cursor-pointer transition-colors ${
                   isCurrent ? 'bg-white/10' : 'hover:bg-white/10'
                 }`}
               >
-                <div className="col-span-1 flex items-center justify-center text-sm text-[#b3b3b3] tabular-nums">
+                <div
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (isCurrent) togglePlay();
+                    else playSong(song, undefined, album.songs);
+                  }}
+                  className="col-span-1 flex items-center justify-center text-sm text-[#b3b3b3] tabular-nums"
+                >
                   {isSongPlaying ? (
                     <Music className="w-4 h-4 text-[#1ed760] animate-bounce" />
                   ) : (

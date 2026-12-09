@@ -38,6 +38,8 @@ interface AudioContextType {
   openReliveModal: (vibe?: Vibe) => void;
   closeReliveModal: () => void;
   toggleLyrics: () => void;
+  openLyrics: () => void;
+  closeLyrics: () => void;
   toggleEqualizer: () => void;
   setEqPreset: (preset: string) => void;
   startSleepTimer: (minutes: number) => void;
@@ -500,6 +502,12 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const playSong = (song: Song, vibe?: Vibe, playlist?: Song[]) => {
+    // Tapping the exact same currently playing song brings up Live Lyrics without restarting audio
+    if (currentSongRef.current?.id === song.id && isPlayingRef.current) {
+      setIsLyricsOpen(true);
+      return;
+    }
+
     if (currentSongRef.current && currentSongRef.current.id !== song.id) {
       pushToPlayHistory(currentSongRef.current);
     }
@@ -849,6 +857,8 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const closeReliveModal = () => setIsReliveModalOpen(false);
   const toggleLyrics = () => setIsLyricsOpen((prev) => !prev);
+  const openLyrics = () => setIsLyricsOpen(true);
+  const closeLyrics = () => setIsLyricsOpen(false);
   const toggleEqualizer = () => setIsEqualizerOpen((prev) => !prev);
   const setEqPreset = (preset: string) => setEqPresetState(preset);
 
@@ -1243,6 +1253,8 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         openReliveModal,
         closeReliveModal,
         toggleLyrics,
+        openLyrics,
+        closeLyrics,
         toggleEqualizer,
         setEqPreset,
         startSleepTimer,

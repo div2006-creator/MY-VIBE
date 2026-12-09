@@ -32,7 +32,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ isOpen, onClose }) => 
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-neutral-950/95 border-l border-white/10 shadow-2xl backdrop-blur-2xl flex flex-col animate-slide-left">
+    <div className="fixed inset-y-0 right-0 z-[65] w-full max-w-md bg-neutral-950/95 border-l border-white/10 shadow-2xl backdrop-blur-2xl flex flex-col animate-slide-left">
       
       {/* Drawer Header */}
       <div className="p-5 border-b border-white/10 flex items-center justify-between bg-white/5">
