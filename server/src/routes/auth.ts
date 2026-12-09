@@ -35,6 +35,14 @@ export const CONFIGURED_ACCOUNTS: PlatformAccount[] = [
     avatarUrl: '/minecraft-avatar.jpg',
     favoriteMood: '🌙 Chill & Devotional',
   },
+  {
+    id: 'Aarav@123',
+    password: 'Aarav@#bca',
+    name: 'Aarav@123',
+    bio: 'Aarav\'s Personal Music Space & Curated Vibes 🎧',
+    avatarUrl: '/minecraft-avatar.jpg',
+    favoriteMood: '⚡ Fresh & Curated',
+  },
 ];
 
 export const MASTER_ID = CONFIGURED_ACCOUNTS[0].id;
@@ -258,7 +266,7 @@ router.post('/login', async (req: AuthRequest, res: Response) => {
     const token = jwt.sign(
       { id: user.id, email: user.email },
       JWT_SECRET,
-      { expiresIn: '7d', algorithm: 'HS256' }
+      { expiresIn: '365d', algorithm: 'HS256' }
     );
 
     return res.json({

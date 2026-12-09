@@ -60,6 +60,18 @@ async function main() {
     },
   });
 
+  const hashedAaravPassword = await bcrypt.hash('Aarav@#bca', 12);
+  await prisma.user.create({
+    data: {
+      email: 'Aarav@123',
+      password: hashedAaravPassword,
+      name: 'Aarav@123',
+      avatarUrl: '/minecraft-avatar.jpg',
+      bio: 'Aarav\'s Personal Music Space & Curated Vibes 🎧',
+      favoriteMood: '⚡ Fresh & Curated',
+    },
+  });
+
   // 4. Create Artists & Albums
   const artistMap = new Map<string, any>();
   const albumMap = new Map<string, any>();

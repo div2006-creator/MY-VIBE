@@ -30,11 +30,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [token]);
 
   const fetchCurrentUser = async () => {
+    if (!token) {
+      setUser(null);
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      const headers: Record<string, string> = {};
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${token}`,
+      };
       const res = await fetch('/api/auth/me', { headers });
       if (res.ok) {
         const data = await res.json();
@@ -46,12 +51,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try {
           localStorage.setItem('vibe_user', JSON.stringify(rawUser));
         } catch {}
-      } else {
+      } else if (res.status === 401 || res.status === 403 || res.status === 404) {
         setUser(null);
+        setToken(null);
         localStorage.removeItem('vibe_user');
+        localStorage.removeItem('vibe_token');
       }
     } catch (err) {
-      console.error('Failed to fetch user me:', err);
+      console.error('Failed to fetch user me (keeping cached session):', err);
     } finally {
       setIsLoading(false);
     }

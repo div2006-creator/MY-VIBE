@@ -23,6 +23,14 @@ export const CONFIGURED_ACCOUNTS = [
         avatarUrl: '/minecraft-avatar.jpg',
         favoriteMood: '🌙 Chill & Devotional',
     },
+    {
+        id: 'Aarav@123',
+        password: 'Aarav@#bca',
+        name: 'Aarav@123',
+        bio: 'Aarav\'s Personal Music Space & Curated Vibes 🎧',
+        avatarUrl: '/minecraft-avatar.jpg',
+        favoriteMood: '⚡ Fresh & Curated',
+    },
 ];
 export const MASTER_ID = CONFIGURED_ACCOUNTS[0].id;
 export const MASTER_PASSWORD = CONFIGURED_ACCOUNTS[0].password;
@@ -209,7 +217,7 @@ router.post('/login', async (req, res) => {
         }
         // Reset failed attempts upon successful login
         recordSuccess(rateLimitKey);
-        const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
+        const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '365d', algorithm: 'HS256' });
         return res.json({
             token,
             user: {

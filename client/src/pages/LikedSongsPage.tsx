@@ -58,16 +58,10 @@ export const LikedSongsPage: React.FC = () => {
     for (const s of allCatalog) if (!songPool.has(s.id)) songPool.set(s.id, s);
 
     let resolved: Song[] = [];
-    const targetIds = new Set<string>();
-    for (const id of likedSongIds) targetIds.add(id);
-    for (const s of backendSongs) targetIds.add(s.id);
-
-    if (targetIds.size > 0) {
-      resolved = Array.from(targetIds)
+    if (likedSongIds.length > 0) {
+      resolved = likedSongIds
         .map((id) => songPool.get(id))
         .filter((s): s is Song => Boolean(s));
-    } else if (backendSongs.length > 0) {
-      resolved = backendSongs;
     }
 
     setLikedSongs(resolved);
