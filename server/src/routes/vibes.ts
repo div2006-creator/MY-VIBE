@@ -160,7 +160,7 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response) => {
     const userId = await getUserId(req);
     if (!userId) return res.status(401).json({ message: 'Authentication required' });
 
-    const { title, date, location, mood, story, coverUrl, songIds } = req.body;
+    const { title, date, location, mood, story, coverUrl, songIds, songRefs } = req.body;
 
     if (!title || !date || !location || !mood) {
       return res.status(400).json({ message: 'Title, Date, Location, and Mood are required' });
@@ -168,31 +168,115 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response) => {
 
     const defaultCover = coverUrl || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80';
 
-    const vibe = await prisma.vibe.create({
-      data: {
-        title,
-        date,
-        location,
-        mood,
-        story: story || '',
-        coverUrl: defaultCover,
-        userId,
-      },
+    const rawIds: string[] = Array.isArray(songIds)
+      ? Array.from(new Set(songIds.filter((s: unknown): s is string => typeof s === 'string' && s.trim().length > 0)))
+      : [];
+
+    const refs: Array<{ id?: string; title?: string; artist?: string }> = Array.isArray(songRefs) ? songRefs : [];
+
+    const createdVibe = await prisma.$transaction(async (tx) => {
+      const existingById = rawIds.length > 0
+        ? await tx.song.findMany({ where: { id: { in: rawIds } }, select: { id: true } })
+        : [];
+      const validIdSet = new Set(existingById.map((s) => s.id));
+
+      const resolvedSongIds: string[] = [];
+      const seenResolved = new Set<string>();
+
+      for (const rawId of rawIds) {
+        let resolvedId: string | null = validIdSet.has(rawId) ? rawId : null;
+
+        if (!resolvedId) {
+          const matchingRef = refs.find((r) => r && r.id === rawId && typeof r.title === 'string' && r.title.trim().length > 0);
+          if (matchingRef?.title) {
+            const matchedSong = await tx.song.findFirst({
+              where: {
+                title: matchingRef.title.trim(),
+                ...(matchingRef.artist ? { artist: { name: matchingRef.artist.trim() } } : {}),
+              },
+              select: { id: true },
+            });
+            if (matchedSong) resolvedId = matchedSong.id;
+          }
+        }
+
+        if (resolvedId && !seenResolved.has(resolvedId)) {
+          seenResolved.add(resolvedId);
+          resolvedSongIds.push(resolvedId);
+        }
+      }
+
+      if (resolvedSongIds.length === 0 && refs.length > 0) {
+        for (const ref of refs) {
+          if (!ref?.title) continue;
+          const matchedSong = await tx.song.findFirst({
+            where: {
+              title: ref.title.trim(),
+              ...(ref.artist ? { artist: { name: ref.artist.trim() } } : {}),
+            },
+            select: { id: true },
+          });
+          if (matchedSong && !seenResolved.has(matchedSong.id)) {
+            seenResolved.add(matchedSong.id);
+            resolvedSongIds.push(matchedSong.id);
+          }
+        }
+      }
+
+      return tx.vibe.create({
+        data: {
+          title: String(title).trim(),
+          date: String(date).trim(),
+          location: String(location).trim(),
+          mood: String(mood).trim(),
+          story: story ? String(story) : '',
+          coverUrl: defaultCover,
+          userId,
+          ...(resolvedSongIds.length > 0
+            ? {
+                vibeSongs: {
+                  create: resolvedSongIds.map((songId, orderIndex) => ({
+                    songId,
+                    orderIndex,
+                  })),
+                },
+              }
+            : {}),
+        },
+        include: {
+          user: { select: { id: true, name: true, avatarUrl: true } },
+          vibeSongs: {
+            include: {
+              song: {
+                include: { artist: { select: { id: true, name: true } } },
+              },
+            },
+            orderBy: { orderIndex: 'asc' },
+          },
+        },
+      });
     });
 
-    if (Array.isArray(songIds) && songIds.length > 0) {
-      for (let i = 0; i < songIds.length; i++) {
-        await prisma.vibeSong.create({
-          data: {
-            vibeId: vibe.id,
-            songId: songIds[i],
-            orderIndex: i,
-          },
-        });
-      }
-    }
-
-    return res.status(201).json(vibe);
+    return res.status(201).json({
+      id: createdVibe.id,
+      title: createdVibe.title,
+      location: createdVibe.location,
+      date: createdVibe.date,
+      mood: createdVibe.mood,
+      story: createdVibe.story,
+      coverUrl: createdVibe.coverUrl,
+      songCount: createdVibe.vibeSongs.length,
+      createdAt: createdVibe.createdAt,
+      user: createdVibe.user,
+      songs: createdVibe.vibeSongs.map((vs) => ({
+        id: vs.song.id,
+        title: vs.song.title,
+        artist: vs.song.artist.name,
+        durationSec: vs.song.durationSec,
+        coverUrl: vs.song.coverUrl,
+        audioUrl: vs.song.audioUrl,
+      })),
+    });
   } catch (err: any) {
     console.error('Create vibe error:', err);
     return res.status(500).json({ message: err.message || 'Server error' });
@@ -202,18 +286,43 @@ router.post('/', authenticate, async (req: AuthRequest, res: Response) => {
 // POST /api/vibes/:id/songs - Add song to Vibe
 router.post('/:id/songs', authenticate, async (req: AuthRequest, res: Response) => {
   try {
+    const userId = await getUserId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+
     const { id } = req.params;
-    const { songId } = req.body;
-    if (!songId) return res.status(400).json({ message: 'Song ID is required' });
+    const { songId, title, artist } = req.body;
+    if (!songId && !title) return res.status(400).json({ message: 'Song ID is required' });
+
+    const vibe = await prisma.vibe.findUnique({ where: { id }, select: { id: true, userId: true } });
+    if (!vibe) return res.status(404).json({ message: 'Vibe not found' });
+    if (vibe.userId !== userId) return res.status(403).json({ message: 'Forbidden' });
+
+    let targetSong = songId
+      ? await prisma.song.findUnique({ where: { id: songId }, select: { id: true } })
+      : null;
+
+    if (!targetSong && typeof title === 'string' && title.trim()) {
+      targetSong = await prisma.song.findFirst({
+        where: {
+          title: title.trim(),
+          ...(typeof artist === 'string' && artist.trim() ? { artist: { name: artist.trim() } } : {}),
+        },
+        select: { id: true },
+      });
+    }
+
+    if (!targetSong) {
+      return res.status(404).json({ message: 'Selected song was not found in catalog' });
+    }
 
     const existingCount = await prisma.vibeSong.count({ where: { vibeId: id } });
 
     const vibeSong = await prisma.vibeSong.upsert({
-      where: { vibeId_songId: { vibeId: id, songId } },
+      where: { vibeId_songId: { vibeId: id, songId: targetSong.id } },
       update: {},
       create: {
         vibeId: id,
-        songId,
+        songId: targetSong.id,
         orderIndex: existingCount,
       },
     });

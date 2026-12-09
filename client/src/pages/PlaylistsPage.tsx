@@ -143,7 +143,8 @@ export const PlaylistsPage: React.FC = () => {
             mood: 'Curated Sound Mix',
             story: newDesc || 'User curated sound mix',
             coverUrl: defaultCover,
-            songIds: songList.map((s) => s.id),
+            songIds: Array.from(new Set(songList.map((s) => s.id).filter(Boolean))),
+            songRefs: songList.map((s) => ({ id: s.id, title: s.title, artist: s.artist })),
           }),
         });
 

@@ -88,7 +88,7 @@ export const CreateVibePage: React.FC = () => {
           mood,
           story,
           coverUrl: finalCover,
-          songIds: selectedSongIds,
+          songIds: Array.from(new Set(selectedSongIds.filter(Boolean))),
         }),
       });
 
@@ -98,6 +98,7 @@ export const CreateVibePage: React.FC = () => {
       }
 
       const createdVibe = await res.json();
+      window.dispatchEvent(new CustomEvent('vibe_created', { detail: createdVibe }));
       navigate(`/vibe/${createdVibe.id}`);
     } catch (err: any) {
       setErrorMsg(err.message || 'Error creating vibe');
