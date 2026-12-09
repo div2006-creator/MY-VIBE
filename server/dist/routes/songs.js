@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { authenticate, getUserId } from '../middleware/auth.js';
-import { resolveSongLyrics } from '../data/lyricsDatabase.js';
+import { resolveSongLyricsAsync } from '../data/lyricsDatabase.js';
 const router = Router();
 const prisma = new PrismaClient();
 // GET /api/songs - List all songs
@@ -616,19 +616,26 @@ router.get('/:id/lyrics', async (req, res) => {
         const songId = req.params.id;
         const song = await prisma.song.findUnique({
             where: { id: songId },
-            include: { artist: { select: { name: true } } },
+            include: {
+                artist: { select: { name: true } },
+                album: { select: { title: true } },
+            },
         });
         const title = song ? song.title : (req.query.title || songId);
         const artist = song ? song.artist.name : (req.query.artist || '');
         const duration = song ? song.durationSec : parseInt(req.query.duration || '180', 10);
+        const album = song?.album?.title || req.query.album || undefined;
         const genre = song?.genre || undefined;
-        const result = resolveSongLyrics(title, artist, duration, genre);
+        const forceRefresh = req.query.refresh === 'true' || req.query.refresh === '1';
+        const customQuery = typeof req.query.q === 'string' && req.query.q.trim() ? req.query.q.trim() : undefined;
+        const result = await resolveSongLyricsAsync(title, artist, duration, album, genre, forceRefresh, customQuery);
         return res.json({
             songId: song ? song.id : songId,
             title,
             artist,
             durationSec: duration,
             isSynced: result.isSynced,
+            isUnavailable: Boolean(result.isUnavailable),
             source: result.source,
             lyrics: result.lyrics,
         });

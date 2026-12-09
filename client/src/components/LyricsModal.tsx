@@ -24,9 +24,7 @@ import { useAudio } from '../context/AudioContext';
 import type { LyricLine } from '../types';
 import {
   cleanSongTitle,
-  findCuratedLyrics,
-  fetchLiveLyricsFromLRCLIB,
-  generateFullDurationAdaptiveLyrics,
+  fetchVerifiedLyricsForSong,
 } from '../utils/lyricsEngine';
 
 export const LyricsModal: React.FC = () => {
@@ -54,6 +52,7 @@ export const LyricsModal: React.FC = () => {
   const [lyrics, setLyrics] = useState<LyricLine[]>([]);
   const [lyricsSource, setLyricsSource] = useState<string>('Live Sync');
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isUnavailable, setIsUnavailable] = useState<boolean>(false);
   const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
   const [autoScroll, setAutoScroll] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(false);
@@ -66,90 +65,101 @@ export const LyricsModal: React.FC = () => {
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const trackDuration = Math.max(duration || currentSong?.durationSec || 180, 60);
+  const getCacheKey = (songId: string) => `auralis_lyrics_v3_${songId}`;
 
-  // Load and synchronize lyrics for the current song
+  const loadSongLyrics = async (
+    song: NonNullable<typeof currentSong>,
+    options?: { forceRefresh?: boolean; customQuery?: string },
+    isStillActive?: () => boolean
+  ) => {
+    const cacheKey = getCacheKey(song.id);
+    if (!options?.forceRefresh && !options?.customQuery) {
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed.lines) && parsed.lines.length >= 6) {
+            if (!isStillActive || isStillActive()) {
+              setLyrics(parsed.lines);
+              setLyricsSource(parsed.source || 'Verified Live Sync');
+              setIsUnavailable(false);
+              setIsLoading(false);
+            }
+            return;
+          }
+        }
+      } catch {
+        // Ignore bad cache
+      }
+    }
+
+    if (!isStillActive || isStillActive()) {
+      setIsLoading(true);
+      setIsUnavailable(false);
+      if (!options?.customQuery) setLyrics([]);
+    }
+
+    try {
+      const result = await fetchVerifiedLyricsForSong(
+        {
+          id: song.id,
+          title: song.title,
+          artist: song.artist,
+          durationSec: song.durationSec || trackDuration,
+          album: song.album,
+        },
+        options
+      );
+
+      if (isStillActive && !isStillActive()) return;
+
+      if (result.lines.length > 0 && !result.unavailable) {
+        setLyrics(result.lines);
+        setLyricsSource(
+          options?.customQuery ? `${result.source} (Matched)` : result.source
+        );
+        setIsUnavailable(false);
+        try {
+          localStorage.setItem(
+            cacheKey,
+            JSON.stringify({
+              lines: result.lines,
+              source: options?.customQuery ? `${result.source} (Matched)` : result.source,
+            })
+          );
+        } catch {}
+      } else {
+        setLyrics([]);
+        setLyricsSource('Exact Lyrics Not Found');
+        setIsUnavailable(true);
+      }
+    } catch {
+      if (!isStillActive || isStillActive()) {
+        setLyrics([]);
+        setLyricsSource('Exact Lyrics Not Found');
+        setIsUnavailable(true);
+      }
+    } finally {
+      if (!isStillActive || isStillActive()) {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  // Load and synchronize verified live lyrics whenever the active song changes
   useEffect(() => {
     if (!currentSong) return;
 
     let isMounted = true;
-    setIsLoading(true);
     setShowSearch(false);
-    setCustomSearchQuery(`${currentSong.artist} ${cleanSongTitle(currentSong.title)}`);
+    setCustomSearchQuery(`${cleanSongTitle(currentSong.title)} ${currentSong.artist}`);
 
-    // 1. Check local storage cache first for instant 0ms restoration
-    const storageKey = `auralis_lyrics_${currentSong.id}`;
-    const cached = localStorage.getItem(storageKey);
-    if (cached) {
-      try {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed.lines) && parsed.lines.length > 0) {
-          setLyrics(parsed.lines);
-          setLyricsSource(parsed.source || 'Cached Verified Sync');
-          setIsLoading(false);
-          return;
-        }
-      } catch {
-        // Cache miss
-      }
-    }
-
-    // 2. Check high-accuracy curated full-length database
-    const curated = findCuratedLyrics(currentSong.title, currentSong.artist);
-    if (curated) {
-      setLyrics(curated);
-      setLyricsSource('Auralis Studio Master Sync');
-      setIsLoading(false);
-      return;
-    }
-
-    // 3. Set instant adaptive fallback spanning the entire song duration
-    const adaptiveInitial = generateFullDurationAdaptiveLyrics(
-      currentSong.title,
-      currentSong.artist,
-      trackDuration,
-      currentSong.genre
-    );
-    setLyrics(adaptiveInitial);
-    setLyricsSource('Auralis Dynamic Full Sync');
-
-    // 4. In background, query LRCLIB for community verified synchronized LRC
-    fetchLiveLyricsFromLRCLIB(currentSong.title, currentSong.artist, trackDuration)
-      .then((liveData) => {
-        if (!isMounted || !liveData || !liveData.lines.length) {
-          // If LRCLIB had no match, query backend endpoint
-          return fetch(`/api/songs/${currentSong.id}/lyrics`)
-            .then((r) => r.json())
-            .then((backendData) => {
-              if (isMounted && backendData?.lyrics && Array.isArray(backendData.lyrics)) {
-                setLyrics(backendData.lyrics);
-                setLyricsSource(backendData.source || 'Auralis Backend Sync');
-              }
-            })
-            .catch(() => {});
-        }
-
-        if (isMounted && liveData.lines.length > 0) {
-          setLyrics(liveData.lines);
-          setLyricsSource(liveData.source);
-          try {
-            localStorage.setItem(
-              storageKey,
-              JSON.stringify({ lines: liveData.lines, source: liveData.source })
-            );
-          } catch {
-            // Storage quota safe
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
+    loadSongLyrics(currentSong, undefined, () => isMounted);
 
     return () => {
       isMounted = false;
     };
-  }, [currentSong?.id, trackDuration]);
+  }, [currentSong?.id]);
 
   // Handle manual lyrics search
   const handleManualSearch = async (e: React.FormEvent) => {
@@ -158,44 +168,27 @@ export const LyricsModal: React.FC = () => {
 
     setIsSearching(true);
     try {
-      const liveData = await fetchLiveLyricsFromLRCLIB(
-        customSearchQuery,
-        currentSong.artist,
-        trackDuration
-      );
-
-      if (liveData && liveData.lines.length > 0) {
-        setLyrics(liveData.lines);
-        setLyricsSource(`${liveData.source} (Searched)`);
-        setShowSearch(false);
-        try {
-          localStorage.setItem(
-            `auralis_lyrics_${currentSong.id}`,
-            JSON.stringify({ lines: liveData.lines, source: `${liveData.source} (Searched)` })
-          );
-        } catch {}
-      } else {
-        // Generate tailored pacing for searched title
-        const generated = generateFullDurationAdaptiveLyrics(
-          customSearchQuery,
-          currentSong.artist,
-          trackDuration,
-          currentSong.genre
-        );
-        setLyrics(generated);
-        setLyricsSource('Custom Search Studio Sync');
-        setShowSearch(false);
-      }
-    } catch {
-      // Error handled
+      await loadSongLyrics(currentSong, {
+        forceRefresh: true,
+        customQuery: customSearchQuery.trim(),
+      });
+      setShowSearch(false);
     } finally {
       setIsSearching(false);
     }
   };
 
-  // Compute active lyric line with precision timing
+  const handleForceRefresh = async () => {
+    if (!currentSong || isLoading) return;
+    try {
+      localStorage.removeItem(getCacheKey(currentSong.id));
+    } catch {}
+    await loadSongLyrics(currentSong, { forceRefresh: true });
+  };
+
+  // Compute active lyric line with slight vocal lead-in (+0.3s)
   const activeIndex = lyrics.length > 0
-    ? lyrics.findLastIndex((l) => currentTime >= l.time)
+    ? lyrics.findLastIndex((l) => currentTime + 0.3 >= l.time)
     : -1;
 
   // Auto-scroll keeping active lyric line centered
@@ -293,6 +286,16 @@ export const LyricsModal: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Re-fetch live lyrics */}
+            <button
+              onClick={handleForceRefresh}
+              disabled={isLoading}
+              className="p-2 rounded-full text-neutral-400 hover:text-white bg-white/5 hover:bg-white/10 transition-all disabled:opacity-50"
+              title="Re-fetch exact live lyrics"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#1ed760]' : ''}`} />
+            </button>
+
             {/* Search lyrics toggle */}
             <button
               onClick={() => setShowSearch((prev) => !prev)}
@@ -387,10 +390,31 @@ export const LyricsModal: React.FC = () => {
           </div>
 
           {lyrics.length === 0 ? (
-            <div className="py-20 text-neutral-400 space-y-2">
-              <Mic2 className="w-8 h-8 text-[#1ed760] mx-auto animate-pulse" />
-              <p className="text-sm font-medium">Listening & synchronizing track audio...</p>
-            </div>
+            isUnavailable && !isLoading ? (
+              <div className="py-16 text-neutral-400 space-y-4 max-w-md mx-auto">
+                <Mic2 className="w-10 h-10 text-neutral-500 mx-auto" />
+                <div className="space-y-1">
+                  <p className="text-base font-bold text-white">
+                    Exact lyrics not published for this track
+                  </p>
+                  <p className="text-xs text-neutral-400">
+                    Try searching with an alternate spelling or title using the live lookup below.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowSearch(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1ed760] hover:bg-[#3be477] text-black text-xs font-bold transition-all cursor-pointer"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span>Search Live Lyrics</span>
+                </button>
+              </div>
+            ) : (
+              <div className="py-20 text-neutral-400 space-y-2">
+                <Mic2 className="w-8 h-8 text-[#1ed760] mx-auto animate-pulse" />
+                <p className="text-sm font-medium">Fetching exact live lyrics...</p>
+              </div>
+            )
           ) : (
             lyrics.map((line, idx) => {
               const isActive = idx === activeIndex;

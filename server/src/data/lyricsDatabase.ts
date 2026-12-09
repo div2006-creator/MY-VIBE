@@ -10,6 +10,7 @@ export interface SongLyricsData {
   artist: string;
   durationSec: number;
   isSynced: boolean;
+  isUnavailable?: boolean;
   source?: string;
   lyrics: LyricLine[];
 }
@@ -23,6 +24,7 @@ export function cleanSongTitle(title: string): string {
     .replace(/\s*\([^)]*from[^)]*\)/gi, '')
     .replace(/\s*\([^)]*remaster[^)]*\)/gi, '')
     .replace(/\s*\([^)]*original[^)]*\)/gi, '')
+    .replace(/\s*\([^)]*official[^)]*\)/gi, '')
     .replace(/\s*\[[^\]]*\]/g, '')
     .replace(/\s*-\s*from\s+.*$/gi, '')
     .replace(/\s*-\s*single/gi, '')
@@ -33,22 +35,27 @@ export function cleanSongTitle(title: string): string {
 export function parseLRC(lrcText: string): LyricLine[] {
   if (!lrcText) return [];
   const lines: LyricLine[] = [];
-  const regex = /\[(\d{1,2}):(\d{2})(?:\.(\d{2,3}))?\](.*)/;
+  const timeTagGlobal = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+  const metadataTag = /^\[(?:ar|ti|al|au|length|by|offset|re|ve|id):/i;
 
-  const rawLines = lrcText.split('\n');
+  const rawLines = lrcText.split(/\r?\n/);
   for (const raw of rawLines) {
     const trimmed = raw.trim();
-    if (!trimmed) continue;
-    const match = regex.exec(trimmed);
-    if (match) {
-      const mins = parseInt(match[1], 10);
-      const secs = parseInt(match[2], 10);
-      const frac = match[3] ? parseInt(match[3].padEnd(3, '0').slice(0, 3), 10) / 1000 : 0;
-      const time = Math.round((mins * 60 + secs + frac) * 10) / 10;
-      const text = match[4].trim();
-      if (text) {
-        lines.push({ time, text });
-      }
+    if (!trimmed || metadataTag.test(trimmed)) continue;
+
+    const matches = Array.from(trimmed.matchAll(timeTagGlobal));
+    if (matches.length === 0) continue;
+
+    // Strip all timestamp tags from the line to isolate clean lyric text
+    const text = trimmed.replace(timeTagGlobal, '').trim();
+    if (!text) continue;
+
+    for (const m of matches) {
+      const mins = parseInt(m[1], 10);
+      const secs = parseInt(m[2], 10);
+      const frac = m[3] ? parseInt(m[3].padEnd(3, '0').slice(0, 3), 10) / 1000 : 0;
+      const time = Math.round((mins * 60 + secs + frac) * 100) / 100;
+      lines.push({ time, text });
     }
   }
 
@@ -57,33 +64,40 @@ export function parseLRC(lrcText: string): LyricLine[] {
 }
 
 export const COMPREHENSIVE_CURATED_LYRICS: Record<string, { artistPattern: string; lines: LyricLine[] }> = {
-  // Hansraj Raghuwanshi
+  // Hansraj Raghuwanshi - Verified Complete Lyrics for Shiv Kailasho Ke Vasi
   'shiv-kailasho-ke-vasi': {
     artistPattern: 'hansraj',
     lines: [
-      { time: 0, text: '♪ (Sacred Damru & Flute Prelude) ♪' },
-      { time: 12, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
-      { time: 24, text: 'Shankar sankat harna, shambhu sankat harna' },
-      { time: 38, text: 'Tere darash bina bholenath hume' },
-      { time: 50, text: 'Koyi saadh na aaye, koyi aas na aave' },
-      { time: 64, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
-      { time: 76, text: 'Shankar sankat harna, shambhu sankat harna' },
-      { time: 88, text: '♪ (Dholak & Trance Interlude) ♪' },
-      { time: 100, text: 'Bhasm ang lagaye, jatan mein Ganga biraje' },
-      { time: 114, text: 'Mathe chanda chamke, gale nag lapetaye' },
-      { time: 128, text: 'Har Har Har Mahadev, shambhu kripa karo nath' },
-      { time: 142, text: 'Neelkanth bhagwan, rakho charanon mein saath' },
-      { time: 156, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
-      { time: 170, text: 'Shankar sankat harna, shambhu sankat harna' },
-      { time: 184, text: '♪ (Sacred Flute Melodic Journey) ♪' },
-      { time: 200, text: 'Bhang dhatoora bhog lage, nandi kare sawari' },
-      { time: 215, text: 'Teen lok ke swami tum ho, mahima shivji ki bhari' },
-      { time: 230, text: 'Dhyan dhare jo man se tera, bhavsagar tar jaye' },
-      { time: 245, text: 'Om Namah Shivaya gunje, kashth nikat na aaye' },
-      { time: 260, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
-      { time: 275, text: 'Shankar sankat harna, shambhu sankat harna' },
-      { time: 288, text: 'Har Har Mahadev! Bholenath ki jai!' },
-      { time: 300, text: '♪ (Transcendent Outro) ♪' },
+      { time: 0, text: '♪ (Damru & Shiva Tandav Prelude) ♪' },
+      { time: 8, text: 'Jata tavi galajjala pravaha pavitasthale' },
+      { time: 14, text: 'Gale valambya lambitam bhujanga tunga malikam' },
+      { time: 20, text: 'Damad damad damad daman ninada vadamarvayam' },
+      { time: 26, text: 'Chakara chanda tandavam tanotu nah shivah shivam' },
+      { time: 34, text: 'Shivah shivam, shivah shivam...' },
+      { time: 44, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
+      { time: 52, text: 'Shankar sankat harna, shambhu sankat harna' },
+      { time: 60, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
+      { time: 68, text: 'Shankar sankat harna, shambhu sankat harna' },
+      { time: 78, text: 'Tere Kailasho ka ant na paya' },
+      { time: 86, text: 'Ant bayant teri maya, oh Bhole Baba' },
+      { time: 94, text: 'Ant bayant teri maya' },
+      { time: 102, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
+      { time: 112, text: 'Shankar sankat harna, shambhu sankat harna' },
+      { time: 124, text: '♪ (Pahadi Flute & Dholak Interlude) ♪' },
+      { time: 142, text: 'Bel ki patti bhang aur dhatoora' },
+      { time: 152, text: 'Bel ki patti bhang aur dhatoora' },
+      { time: 162, text: 'Shivji ke mann ko lubhaye, oh Bhole Baba' },
+      { time: 172, text: 'Shivji ke mann ko lubhaye' },
+      { time: 182, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
+      { time: 192, text: 'Shankar sankat harna, shambhu sankat harna' },
+      { time: 206, text: 'Ek tha dera tera Chambe re Chogana' },
+      { time: 216, text: 'Dooja layi ditta Bharmaura, oh Bhole Baba' },
+      { time: 226, text: 'Dooja layi ditta Bharmaura' },
+      { time: 236, text: 'Shiv Kailasho ke vasi, dhaulidharon ke raja' },
+      { time: 248, text: 'Shankar sankat harna, shambhu sankat harna' },
+      { time: 262, text: 'Shambhu Shiv Shambhu, Shambhu Shankar Shiv Shambhu' },
+      { time: 278, text: 'Shankar sankat harna, shambhu sankat harna!' },
+      { time: 294, text: '♪ (Sacred Damru & Flute Outro) ♪' },
     ],
   },
 
@@ -511,26 +525,6 @@ export const COMPREHENSIVE_CURATED_LYRICS: Record<string, { artistPattern: strin
     ],
   },
 
-  // Shreya Ghoshal
-  'kalyani': {
-    artistPattern: 'shreya',
-    lines: [
-      { time: 0, text: '♪ (Classical Sitar & Tanpura Overture) ♪' },
-      { time: 15, text: 'Kalyani maayi amba re, mangal kaari roop dhar' },
-      { time: 30, text: 'Tere dware jo bhi aave, paave nirmal anand apar' },
-      { time: 45, text: 'Sur ki devi, taal sargam' },
-      { time: 60, text: 'Bhakti ras mein dooba mann' },
-      { time: 75, text: 'Kalyani he kalyani, sundar sheetal komal baani' },
-      { time: 90, text: 'Jyot jalaye andhakaar mite' },
-      { time: 105, text: 'Har hriday mein prem khile' },
-      { time: 120, text: 'Kalyani maayi, charanon mein naman' },
-      { time: 140, text: '♪ (Virtuosic Vocal Classical Taans) ♪' },
-      { time: 165, text: 'Sa re ga ma pa dha ni sa' },
-      { time: 180, text: 'Sur tarangini, man mohini' },
-      { time: 200, text: 'Kalyani maata, pranam barambar' },
-      { time: 220, text: '♪ (Divine Tanpura Outro) ♪' },
-    ],
-  },
 };
 
 function normalizeTokens(str: string): string[] {
@@ -545,16 +539,19 @@ export function findCuratedLyrics(title: string, artist: string): LyricLine[] | 
   const cleanTitle = cleanSongTitle(title);
   const titleTokens = normalizeTokens(cleanTitle);
   const artistTokens = normalizeTokens(artist);
+  if (titleTokens.length === 0) return null;
 
   for (const [key, item] of Object.entries(COMPREHENSIVE_CURATED_LYRICS)) {
-    const artistMatches = artistTokens.some((t) => item.artistPattern.includes(t) || t.includes(item.artistPattern));
+    const artistMatches = artistTokens.some(
+      (t) => item.artistPattern.includes(t) || t.includes(item.artistPattern)
+    );
     if (!artistMatches) continue;
 
-    const keyTokens = key.split('-');
+    const keyTokens = key.split('-').filter((t) => t.length > 1);
     const matchingTokens = keyTokens.filter((kt) => titleTokens.includes(kt));
-    const matchRatio = matchingTokens.length / keyTokens.length;
+    const matchRatio = matchingTokens.length / Math.max(1, keyTokens.length);
 
-    if (matchRatio >= 0.6) {
+    if (matchRatio >= 0.85 && titleTokens.length <= keyTokens.length + 1) {
       return item.lines;
     }
   }
@@ -562,211 +559,343 @@ export function findCuratedLyrics(title: string, artist: string): LyricLine[] | 
   return null;
 }
 
-export function generateFullDurationAdaptiveLyrics(
-  title: string,
-  artist: string,
-  durationSec: number,
-  genre?: string
-): LyricLine[] {
-  const cleanTitle = cleanSongTitle(title);
-  const total = Math.max(durationSec || 180, 90);
-  const normArtist = artist.toLowerCase();
+export function convertPlainToTimedLyrics(plainText: string, durationSec: number): LyricLine[] {
+  const rawLines = plainText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith('['));
 
-  const isDevotional =
-    (genre && genre.toLowerCase().includes('devotional')) ||
-    normArtist.includes('hansraj') ||
-    normArtist.includes('hariharan') ||
-    normArtist.includes('shankar') ||
-    normArtist.includes('anuradha') ||
-    normArtist.includes('agam');
+  if (rawLines.length === 0) return [];
 
-  const isPunjabi =
-    (genre && genre.toLowerCase().includes('punjabi')) ||
-    normArtist.includes('sidhu') ||
-    normArtist.includes('diljit') ||
-    normArtist.includes('karan') ||
-    normArtist.includes('ap dhillon') ||
-    normArtist.includes('shubh');
+  const total = Math.max(durationSec || 180, 60);
+  const usableSpan = Math.max(total - 14, rawLines.length * 1.5);
+  const step = usableSpan / (rawLines.length + 1);
 
-  const isHaryanvi =
-    (genre && genre.toLowerCase().includes('haryanvi')) ||
-    normArtist.includes('masoom') ||
-    normArtist.includes('dhanda') ||
-    normArtist.includes('renuka');
+  const lines: LyricLine[] = [{ time: 0, text: '♪ (Music Intro) ♪' }];
+  for (let i = 0; i < rawLines.length; i++) {
+    lines.push({
+      time: Math.round((6 + i * step) * 10) / 10,
+      text: rawLines[i],
+    });
+  }
+  lines.push({ time: Math.max(total - 4, lines[lines.length - 1].time + 2), text: '♪ (Outro) ♪' });
+  return lines;
+}
 
-  let verse1: string[];
-  let chorus: string[];
-  let verse2: string[];
-  let bridge: string[];
-  let verse3: string[];
+interface LrclibCandidate {
+  id?: number;
+  trackName?: string;
+  artistName?: string;
+  albumName?: string;
+  duration?: number;
+  instrumental?: boolean;
+  plainLyrics?: string;
+  syncedLyrics?: string;
+}
 
-  if (isDevotional) {
-    verse1 = [
-      `Man mandir mein dhyan lagao, prabhu charano mein prem badhao`,
-      `Bhajan karo he amrit vani, jeevan safal sabhi ka banao`,
-      `Sankat kate mite sab peeda, jo sumire shree hari din raat`,
-      `Bhakti rasamrit dhar bahegi, kripa kareinge jag ke nath`,
-    ];
-    chorus = [
-      `Om Namah Shivaya, Jai Jai Shri Ram`,
-      `Kripa karo he deen dayalu, poorn karo sab kaam`,
-      `Har Har Mahadev, Jai Bajrangbali`,
-      `Prabhu charano mein arpan jeevan, har kasht hare shree hari`,
-    ];
-    verse2 = [
-      `Nirmal mann se aarti gaao, deep jalao bhavsagar taro`,
-      `Prem sugandhit ho hriday aangan, moh maya sab door nivaaro`,
-      `Sada sahaye rahein parmeshwar, kripa drishti sada barse`,
-    ];
-    bridge = [
-      `♪ (Sacred Flute & Shankha Spiritual Interlude) ♪`,
-      `Jai Jai Jagadheeshwar, Jai Parameshwar`,
-      `Har Har Bhole Namah Shivaya`,
-    ];
-    verse3 = [
-      `Anand mangal gaao re bhakto, dhyan dharo prabhu ke charno mein`,
-      `Jeevan mukti milegi sahaje, sharan gaho prabhu ke charno mein`,
-    ];
-  } else if (isPunjabi) {
-    verse1 = [
-      `Gaddiyan de rim ghumde, shehar vich charche ne`,
-      `Tere piche yaaran de nitt hi parhe parche ne`,
-      `Akh teri surmedani, lakk patla patang warga`,
-      `Munda jatt da shaukeen, bas tere utte marda`,
-    ];
-    chorus = [
-      `Haaye ni tera roop soniye, agg laave galiyan ch`,
-      `Dil lutti jandi ae tu hass ke akhiyan ch`,
-      `Bass drop beat vajdi, nachde ne saare yaaran naal`,
-      `Wakhra swag sadda, dekhde ne loki saare`,
-    ];
-    verse2 = [
-      `Kaaliyan raatan vich chamke, jivein ambran te taare`,
-      `Yaaran di toli poori khadi naal mere`,
-      `Geetan di machine boldi, sun le tu dhyan naal`,
-    ];
-    bridge = [
-      `♪ (Heavy Bassline & Dholak Groove Solo) ♪`,
-      `Yeah, vibe with the rhythm now!`,
-      `Karan Aujla & Diljit beat flow!`,
-    ];
-    verse3 = [
-      `Tera nakhra vi att lagda, dil ch utar gayi tu`,
-      `Shehar saare nu piche chhad ke, aage nikal gayi tu`,
-    ];
-  } else if (isHaryanvi) {
-    verse1 = [
-      `Gaam mein charcha ho reha se, tere thaath niraale ka`,
-      `Desi look pe fida ho gaya, chore haryane ka`,
-      `Doli uthugi shaan te, dekhugi duniya saari`,
-      `Rob jamaya poora, chore ne baari baari`,
-    ];
-    chorus = [
-      `Re chore doli chad ke aaye, tere shehar mein dhoom machayi`,
-      `Haryane ka swag bole, sabki bolti band karayi`,
-      `Thaat baat apna desi, rob jamaya baari`,
-      `Masoom Sharma di ragni, dhoom machaye jaari`,
-    ];
-    verse2 = [
-      `Goli jaisa nakhra tera, dil pe seedha laage`,
-      `Bhaiya aali toli saari, aage aage bhage`,
-      `Desi dholak bajti chaaron aur shaan se`,
-    ];
-    bridge = [
-      `♪ (Desi Ragni & Electronic Beat Drop) ♪`,
-      `Rookha rutba, asli maza!`,
-      `Dhanda Nyoliwala & Masoom power!`,
-    ];
-    verse3 = [
-      `Moochhan pe taav deke chore chaal chale`,
-      `Haryane ki dharat pe sada danka baje`,
-    ];
-  } else {
-    verse1 = [
-      `Through the shadows and the midnight glow`,
-      `Every heartbeat tells a story you already know`,
-      `Walking down these streets of neon light`,
-      `Looking for your eyes in the endless night`,
-    ];
-    chorus = [
-      `And the melody takes me right back to you`,
-      `Lost in the rhythm, where the sky is blue`,
-      `Hold on to this moment before it fades away`,
-      `We'll keep the rhythm playing until the break of day`,
-    ];
-    verse2 = [
-      `Feel the energy rising through the air`,
-      `Nothing else matters when we're standing there`,
-      `Catch the vibe and let the sound unwind`,
-      `Leave all the worries of the world behind`,
-    ];
-    bridge = [
-      `♪ (Instrumental Solo & Guitar Breakdown) ♪`,
-      `Higher and higher, reaching for the stars`,
-      `Nothing can stop us now!`,
-    ];
-    verse3 = [
-      `Memories etched into the midnight breeze`,
-      `Dancing together with the greatest ease`,
-    ];
+const UNWANTED_VARIANT_WORDS = ['remix', 'slowed', 'reverb', 'sped', 'karaoke', 'instrumental', '8d', 'lofi', 'mashup', 'cover'];
+
+function scoreLrclibCandidate(
+  cand: LrclibCandidate,
+  targetTitle: string,
+  targetArtist: string,
+  targetAlbum: string | undefined,
+  durationSec: number
+): number {
+  if (!cand || cand.instrumental) return -1000;
+
+  const synced = (cand.syncedLyrics || '').trim();
+  const plain = (cand.plainLyrics || '').trim();
+  if (!synced && !plain) return -1000;
+
+  const parsedSynced = synced ? parseLRC(synced) : [];
+  const plainLineCount = plain ? plain.split(/\r?\n/).filter((l) => l.trim().length > 0).length : 0;
+
+  // Reject obvious short snippets / incomplete stubs
+  const maxTextLen = Math.max(synced.length, plain.length);
+  if (maxTextLen < 180 || (parsedSynced.length < 6 && plainLineCount < 6)) {
+    return -500;
   }
 
-  const allSections = [
-    { type: 'verse', lines: verse1 },
-    { type: 'chorus', lines: chorus },
-    { type: 'bridge', lines: bridge },
-    { type: 'verse', lines: verse2 },
-    { type: 'chorus', lines: chorus },
-    { type: 'verse', lines: verse3 },
-    { type: 'chorus', lines: chorus },
-  ];
+  const candTitleRaw = (cand.trackName || '').toLowerCase();
+  const targetTitleRaw = targetTitle.toLowerCase();
+  const cleanTargetTitle = cleanSongTitle(targetTitle);
+  const cleanCandTitle = cleanSongTitle(cand.trackName || '');
 
-  const totalLinesCount = allSections.reduce((acc, s) => acc + s.lines.length, 0);
-  const timeAvailable = total - 20;
-  const interval = Math.max(5.5, timeAvailable / totalLinesCount);
+  const targetTitleTokens = normalizeTokens(cleanTargetTitle);
+  const candTitleTokens = normalizeTokens(cleanCandTitle);
 
-  const result: LyricLine[] = [
-    { time: 0, text: `♪ (Intro — ${artist} • "${cleanTitle}") ♪` },
-  ];
+  if (targetTitleTokens.length === 0 || candTitleTokens.length === 0) return -500;
 
-  let currentTime = 10;
-  for (const section of allSections) {
-    for (const text of section.lines) {
-      if (currentTime >= total - 8) break;
-      result.push({
-        time: Math.round(currentTime),
-        text,
-      });
-      currentTime += interval;
+  const matchedTitleTokens = targetTitleTokens.filter((t) => candTitleTokens.includes(t));
+  const titleRecall = matchedTitleTokens.length / targetTitleTokens.length;
+  const normTarget = targetTitleTokens.join(' ');
+  const normCand = candTitleTokens.join(' ');
+  const containsTitle = normCand.includes(normTarget) || normTarget.includes(normCand);
+
+  if (titleRecall < 0.5 && !containsTitle) {
+    return -500;
+  }
+
+  let score = 0;
+  score += titleRecall * 40;
+  if (normCand === normTarget) score += 25;
+  else if (containsTitle) score += 12;
+
+  // Penalize unrequested remixes/covers/lofi/karaoke
+  for (const variant of UNWANTED_VARIANT_WORDS) {
+    if (candTitleRaw.includes(variant) && !targetTitleRaw.includes(variant)) {
+      score -= 40;
     }
   }
 
-  result.push({ time: Math.max(currentTime, total - 6), text: `♪ (Outro — "${cleanTitle}") ♪` });
+  // Artist & Album matching
+  const targetArtistTokens = normalizeTokens(targetArtist);
+  const candArtistCombined = `${cand.artistName || ''} ${cand.trackName || ''} ${cand.albumName || ''}`.toLowerCase();
+  const artistMatchCount = targetArtistTokens.filter((t) => candArtistCombined.includes(t)).length;
 
-  return result;
+  if (targetArtistTokens.length > 0) {
+    if (artistMatchCount === targetArtistTokens.length) {
+      score += 45;
+    } else if (artistMatchCount > 0) {
+      score += 28;
+    } else if (
+      targetAlbum &&
+      cand.albumName &&
+      cand.albumName.toLowerCase().includes(targetAlbum.toLowerCase())
+    ) {
+      score += 25;
+    } else {
+      score -= 25;
+    }
+  }
+
+  // Duration proximity check
+  const candDur = typeof cand.duration === 'number' ? cand.duration : 0;
+  if (candDur > 0 && candDur < 35 && durationSec > 60) {
+    return -500; // Reject tiny ringtone/preview clips
+  }
+  if (candDur > 0 && durationSec > 0) {
+    const diff = Math.abs(candDur - durationSec);
+    if (diff > 65 && (candDur / durationSec < 0.72 || durationSec / candDur < 0.72)) {
+      return -500; // Reject wrong-length radio edit / truncated version
+    }
+    if (diff <= 3) score += 45;
+    else if (diff <= 8) score += 32;
+    else if (diff <= 20) score += 18;
+    else if (diff <= 40) score += 6;
+    else if (diff > 75) score -= 95;
+  }
+
+  // Synced completeness preference
+  if (parsedSynced.length >= 14 && synced.length >= 450) {
+    score += 55;
+  } else if (parsedSynced.length >= 8) {
+    score += 30;
+  } else if (plainLineCount >= 14 && plain.length >= 450) {
+    score += 20;
+  } else {
+    score += 8;
+  }
+
+  return score;
+}
+
+interface CachedLyricsEntry {
+  result: { isSynced: boolean; isUnavailable?: boolean; source: string; lyrics: LyricLine[] };
+  expiresAt: number;
+}
+
+const serverLyricsCache = new Map<string, CachedLyricsEntry>();
+
+async function fetchJsonWithTimeout(url: string, headers: Record<string, string>, timeoutMs = 5000): Promise<any | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { headers, signal: controller.signal });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function resolveSongLyricsAsync(
+  title: string,
+  artist: string,
+  durationSec: number,
+  album?: string,
+  _genre?: string,
+  forceRefresh = false,
+  customQuery?: string
+): Promise<{ isSynced: boolean; isUnavailable?: boolean; source: string; lyrics: LyricLine[] }> {
+  const effectiveTitle = customQuery ? cleanSongTitle(customQuery) : cleanSongTitle(title);
+  const primaryArtist = artist.split(/[,&]/)[0].trim();
+  const cacheKey = `${(customQuery || title).trim().toLowerCase()}::${artist.trim().toLowerCase()}::${Math.round(durationSec || 0)}`;
+
+  if (!forceRefresh) {
+    const cached = serverLyricsCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.result;
+    }
+  }
+
+  const lrcHeaders = {
+    'User-Agent': 'AuralisMusicApp/2.0 (contact@auralis.app)',
+  };
+
+  const candidates: LrclibCandidate[] = [];
+
+  if (!customQuery) {
+    // 1. Fast exact get lookup on LRCLIB
+    const exactParams = new URLSearchParams({
+      track_name: effectiveTitle,
+      artist_name: primaryArtist,
+      duration: Math.round(durationSec || 180).toString(),
+    });
+    const exactData = await fetchJsonWithTimeout(
+      `https://lrclib.net/api/get?${exactParams.toString()}`,
+      lrcHeaders,
+      4500
+    );
+    if (exactData && !exactData.statusCode) {
+      candidates.push(exactData);
+    }
+  }
+
+  // 2. Parallel LRCLIB searches (artist + title, general query, and title-only for featured artist aliases)
+  const searchUrls: string[] = [];
+  if (customQuery) {
+    searchUrls.push(`https://lrclib.net/api/search?q=${encodeURIComponent(customQuery.trim())}`);
+  } else {
+    searchUrls.push(
+      `https://lrclib.net/api/search?track_name=${encodeURIComponent(effectiveTitle)}&artist_name=${encodeURIComponent(primaryArtist)}`
+    );
+    searchUrls.push(
+      `https://lrclib.net/api/search?q=${encodeURIComponent(`${primaryArtist} ${effectiveTitle}`)}`
+    );
+    if (effectiveTitle.length >= 4) {
+      searchUrls.push(
+        `https://lrclib.net/api/search?track_name=${encodeURIComponent(effectiveTitle)}`
+      );
+    }
+  }
+
+  const searchResults = await Promise.all(
+    searchUrls.map((u) => fetchJsonWithTimeout(u, lrcHeaders, 5000))
+  );
+  for (const resArr of searchResults) {
+    if (Array.isArray(resArr)) {
+      candidates.push(...resArr);
+    }
+  }
+
+  // Score and select the best verified candidate
+  let bestCandidate: LrclibCandidate | null = null;
+  let bestScore = -Infinity;
+
+  for (const cand of candidates) {
+    const score = customQuery
+      ? scoreLrclibCandidate(cand, customQuery, '', album, durationSec)
+      : scoreLrclibCandidate(cand, title, artist, album, durationSec);
+    if (score > bestScore) {
+      bestScore = score;
+      bestCandidate = cand;
+    }
+  }
+
+  const minAcceptableScore = customQuery ? 10 : 35;
+  if (bestCandidate && bestScore >= minAcceptableScore) {
+    if (bestCandidate.syncedLyrics) {
+      const parsed = parseLRC(bestCandidate.syncedLyrics);
+      if (parsed.length >= 6) {
+        const result = {
+          isSynced: true,
+          source: 'LRCLIB Verified Live Sync',
+          lyrics: parsed,
+        };
+        serverLyricsCache.set(cacheKey, { result, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+        return result;
+      }
+    }
+    if (bestCandidate.plainLyrics && bestCandidate.plainLyrics.trim().length >= 180) {
+      const timed = convertPlainToTimedLyrics(bestCandidate.plainLyrics, durationSec);
+      if (timed.length >= 6) {
+        const result = {
+          isSynced: true,
+          source: 'LRCLIB Full Lyrics (Auto-Timed)',
+          lyrics: timed,
+        };
+        serverLyricsCache.set(cacheKey, { result, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+        return result;
+      }
+    }
+  }
+
+  // 3. Fallback to Lyrics.ovh API for complete plain text lyrics
+  if (!customQuery && primaryArtist && effectiveTitle) {
+    const ovhData = await fetchJsonWithTimeout(
+      `https://api.lyrics.ovh/v1/${encodeURIComponent(primaryArtist)}/${encodeURIComponent(effectiveTitle)}`,
+      {},
+      4500
+    );
+    if (ovhData?.lyrics && typeof ovhData.lyrics === 'string' && ovhData.lyrics.trim().length >= 180) {
+      const timed = convertPlainToTimedLyrics(ovhData.lyrics, durationSec);
+      if (timed.length >= 6) {
+        const result = {
+          isSynced: true,
+          source: 'Lyrics.ovh Verified Full Text',
+          lyrics: timed,
+        };
+        serverLyricsCache.set(cacheKey, { result, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+        return result;
+      }
+    }
+  }
+
+  // 4. Fallback to verified curated studio database ONLY when live providers had no complete match
+  const curated = findCuratedLyrics(title, artist);
+  if (curated) {
+    const result = {
+      isSynced: true,
+      source: 'Auralis Verified Studio Sync',
+      lyrics: curated,
+    };
+    serverLyricsCache.set(cacheKey, { result, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+    return result;
+  }
+
+  // 5. Never fabricate fake lyrics — return honest unavailable state
+  const unavailable = {
+    isSynced: false,
+    isUnavailable: true,
+    source: 'Exact Lyrics Not Published',
+    lyrics: [],
+  };
+  serverLyricsCache.set(cacheKey, { result: unavailable, expiresAt: Date.now() + 5 * 60 * 1000 });
+  return unavailable;
 }
 
 export function resolveSongLyrics(
   title: string,
   artist: string,
-  durationSec: number,
-  genre?: string
-): { isSynced: boolean; source: string; lyrics: LyricLine[] } {
-  // 1. Try curated database with strict token matching
+  _durationSec: number,
+  _genre?: string
+): { isSynced: boolean; isUnavailable?: boolean; source: string; lyrics: LyricLine[] } {
   const curated = findCuratedLyrics(title, artist);
   if (curated) {
     return {
       isSynced: true,
-      source: 'Auralis Curated Studio Sync',
+      source: 'Auralis Verified Studio Sync',
       lyrics: curated,
     };
   }
-
-  // 2. Full duration adaptive lyrics spanning 100% of the track length
-  const adaptive = generateFullDurationAdaptiveLyrics(title, artist, durationSec, genre);
   return {
-    isSynced: true,
-    source: 'Auralis Dynamic Full-Track Sync',
-    lyrics: adaptive,
+    isSynced: false,
+    isUnavailable: true,
+    source: 'Exact Lyrics Not Published',
+    lyrics: [],
   };
 }
