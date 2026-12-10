@@ -29,9 +29,12 @@ jobs:
       - name: Install client dependencies & sync Capacitor
         working-directory: client
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
           npx cap sync android
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Build Android APK & AAB
         working-directory: client/android
@@ -62,7 +65,7 @@ jobs:
       - name: Install dependencies & build Windows Tauri installers
         working-directory: client
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npx tauri build
 
       - uses: actions/upload-artifact@v4
