@@ -134,7 +134,30 @@ export function initSecurityShield() {
   } catch {}
 
   // 5. DevTools Detection via Viewport Disparity & Anti-Debugger Trap
-  const threshold = 160;
+  // Skip aggressive viewport/debugger lockouts inside native WebViews (Capacitor / Tauri) and touch viewports
+  // where OS bars, soft keyboards, or DPI scaling can cause outer/inner dimension deltas > 160px.
+  const winAny = window as unknown as {
+    Capacitor?: { isNativePlatform?: () => boolean };
+    __TAURI_INTERNALS__?: unknown;
+    __TAURI__?: unknown;
+  };
+  const isNativeShell = Boolean(
+    winAny.Capacitor?.isNativePlatform?.() ||
+      winAny.__TAURI_INTERNALS__ ||
+      winAny.__TAURI__ ||
+      window.location.protocol === 'capacitor:' ||
+      window.location.protocol === 'tauri:' ||
+      window.location.hostname === 'tauri.localhost'
+  );
+  const isTouchMobile =
+    typeof navigator !== 'undefined' &&
+    (/android|iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1);
+
+  if (isNativeShell || isTouchMobile) {
+    return;
+  }
+
+  const threshold = 200;
 
   const checkDevTools = () => {
     const widthDiff = window.outerWidth - window.innerWidth;

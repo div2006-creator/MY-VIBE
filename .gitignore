@@ -22,6 +22,14 @@ pnpm-debug.log*
 # Database temporary files
 *.db-journal
 
+# Keys & Signing Secrets (never commit!)
+*.jks
+*.keystore
+*.p12
+*.pepk
+keystore.properties
+signing/
+
 # OS & Editor files
 .DS_Store
 Thumbs.db

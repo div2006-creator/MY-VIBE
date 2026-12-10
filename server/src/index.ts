@@ -37,10 +37,37 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Enable CORS for API
+// Enable CORS for Web, Capacitor Android, and Tauri Windows desktop clients
+const allowedOrigins = new Set([
+  'https://my-vibe-z3pi.onrender.com',
+  'http://localhost:5173',
+  'http://localhost:4173',
+  'http://localhost:5000',
+  'http://localhost',
+  'https://localhost',
+  'capacitor://localhost',
+  'tauri://localhost',
+  'http://tauri.localhost',
+  'https://tauri.localhost',
+]);
+
 app.use(cors({
-  origin: '*',
-  credentials: true
+  origin: (origin, callback) => {
+    if (
+      !origin ||
+      allowedOrigins.has(origin) ||
+      origin.startsWith('http://127.0.0.1:') ||
+      origin.startsWith('http://localhost:') ||
+      origin.startsWith('https://localhost:') ||
+      /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 app.use(express.json({ limit: '2mb' }));
@@ -104,7 +131,7 @@ app.get('*', (req, res, next) => {
   if (
     req.path.startsWith('/api') ||
     req.path.startsWith('/assets') ||
-    req.path.match(/\.(js|css|svg|png|jpg|jpeg|gif|ico|woff|woff2|json)$/i)
+    req.path.match(/\.(js|css|svg|png|jpg|jpeg|gif|ico|woff|woff2|json|webmanifest)$/i)
   ) {
     return next();
   }

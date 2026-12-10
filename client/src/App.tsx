@@ -6,6 +6,8 @@ import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { Player } from './components/Player';
 import { ReliveModal } from './components/ReliveModal';
+import { OnlineStatusBanner } from './components/OnlineStatusBanner';
+import { InstallPromptBanner } from './components/InstallPromptBanner';
 
 import { HomePage } from './pages/HomePage';
 import { ExplorePage } from './pages/ExplorePage';
@@ -106,6 +108,8 @@ function AppContent() {
 
       {isAuthenticated && <Player />}
       {isAuthenticated && <ReliveModal />}
+      <OnlineStatusBanner />
+      <InstallPromptBanner />
     </div>
   );
 }

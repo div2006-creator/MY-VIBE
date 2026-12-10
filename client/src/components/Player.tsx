@@ -104,6 +104,27 @@ export const Player: React.FC = () => {
     };
   }, [currentSong?.id, isMobilePreviewOpen]);
 
+  useEffect(() => {
+    const handleHardwareBack = (e: Event) => {
+      if (isMobilePreviewOpen) {
+        setIsMobilePreviewOpen(false);
+        e.preventDefault();
+        return;
+      }
+      if (isQueueOpen) {
+        setIsQueueOpen(false);
+        e.preventDefault();
+        return;
+      }
+      if (isSleepOpen) {
+        setIsSleepOpen(false);
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('vibe_hardware_back', handleHardwareBack);
+    return () => window.removeEventListener('vibe_hardware_back', handleHardwareBack);
+  }, [isMobilePreviewOpen, isQueueOpen, isSleepOpen]);
+
   if (!currentSong) return null;
 
   const formatTime = (secs: number) => {

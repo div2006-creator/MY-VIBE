@@ -323,6 +323,14 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     audio.addEventListener('playing', () => {
       consecutiveErrorsRef.current = 0;
+      if (!isUnmountingRef.current) setIsPlaying(true);
+    });
+
+    // Keep React playback state synced when OS interruptions (calls, headset unplug, media keys) pause audio
+    audio.addEventListener('pause', () => {
+      if (isUnmountingRef.current || audio.ended) return;
+      if (audio.readyState === 0 && audio.currentTime === 0) return;
+      setIsPlaying(false);
     });
 
     audio.addEventListener('timeupdate', () => {
@@ -403,14 +411,45 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       })
       .catch(() => {});
 
+    const handleFocusLost = () => {
+      if (!audio.paused) {
+        audio.pause();
+        setIsPlaying(false);
+      }
+    };
+    window.addEventListener('vibe_audio_focus_lost', handleFocusLost);
+
     return () => {
       isUnmountingRef.current = true;
+      window.removeEventListener('vibe_audio_focus_lost', handleFocusLost);
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, []);
+
+  // Close open audio overlays first on Android hardware Back button press
+  useEffect(() => {
+    const handleHardwareBack = (e: Event) => {
+      if (isLyricsOpen) {
+        setIsLyricsOpen(false);
+        e.preventDefault();
+        return;
+      }
+      if (isEqualizerOpen) {
+        setIsEqualizerOpen(false);
+        e.preventDefault();
+        return;
+      }
+      if (isReliveModalOpen) {
+        setIsReliveModalOpen(false);
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('vibe_hardware_back', handleHardwareBack);
+    return () => window.removeEventListener('vibe_hardware_back', handleHardwareBack);
+  }, [isLyricsOpen, isEqualizerOpen, isReliveModalOpen]);
 
   // Sync OS / Lock-Screen / Headphone MediaSession Controls
   useEffect(() => {
