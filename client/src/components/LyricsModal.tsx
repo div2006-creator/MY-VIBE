@@ -238,7 +238,7 @@ export const LyricsModal: React.FC = () => {
     >
       {/* Dynamic Ambient Glow Backdrop */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-gradient-to-tr from-[#E85D2A]/18 via-emerald-600/12 to-teal-900/18 rounded-full blur-[150px] animate-pulse" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-gradient-to-tr from-[#1ed760]/18 via-emerald-600/12 to-teal-900/18 rounded-full blur-[150px] animate-pulse" />
         <div className="absolute bottom-1/4 right-1/4 w-[550px] h-[550px] bg-gradient-to-br from-indigo-950/15 via-emerald-950/25 to-black rounded-full blur-[130px]" />
       </div>
 
@@ -256,18 +256,18 @@ export const LyricsModal: React.FC = () => {
               src={currentSong.coverUrl}
               alt=""
               aria-label={currentSong.title}
-              className={`w-12 h-12 rounded-xl object-cover border border-[#E85D2A]/30 shadow-lg shrink-0 ${
+              className={`w-12 h-12 rounded-xl object-cover border border-[#1ed760]/30 shadow-lg shrink-0 ${
                 isPlaying ? 'scale-105 transition-transform' : ''
               }`}
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <Mic2 className="w-3.5 h-3.5 text-[#E85D2A]" />
-                <span className="text-[11px] uppercase tracking-wider text-[#E85D2A] font-extrabold">
+                <Mic2 className="w-3.5 h-3.5 text-[#1ed760]" />
+                <span className="text-[11px] uppercase tracking-wider text-[#1ed760] font-extrabold">
                   Exact Live Lyrics
                 </span>
                 <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/5">
-                  <CheckCircle2 className="w-2.5 h-2.5 text-[#E85D2A]" />
+                  <CheckCircle2 className="w-2.5 h-2.5 text-[#1ed760]" />
                   {lyricsSource}
                 </span>
                 {isLoading && (
@@ -279,7 +279,7 @@ export const LyricsModal: React.FC = () => {
               <h3 className="text-base sm:text-lg font-bold text-white truncate max-w-xs sm:max-w-md">
                 {currentSong.title}
               </h3>
-              <p className="text-xs text-[#A8A195] truncate">
+              <p className="text-xs text-[#b3b3b3] truncate">
                 {currentSong.artist} • {currentSong.album || 'Single'}
               </p>
             </div>
@@ -293,7 +293,7 @@ export const LyricsModal: React.FC = () => {
               className="p-2 rounded-full text-neutral-400 hover:text-white bg-white/5 hover:bg-white/10 transition-all disabled:opacity-50"
               title="Re-fetch exact live lyrics"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#E85D2A]' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#1ed760]' : ''}`} />
             </button>
 
             {/* Search lyrics toggle */}
@@ -301,7 +301,7 @@ export const LyricsModal: React.FC = () => {
               onClick={() => setShowSearch((prev) => !prev)}
               className={`p-2 rounded-full transition-all ${
                 showSearch
-                  ? 'bg-[#E85D2A] text-black font-bold'
+                  ? 'bg-[#1ed760] text-black font-bold'
                   : 'text-neutral-400 hover:text-white bg-white/5 hover:bg-white/10'
               }`}
               title="Search or match lyrics"
@@ -314,7 +314,7 @@ export const LyricsModal: React.FC = () => {
               onClick={() => setAutoScroll((prev) => !prev)}
               className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
                 autoScroll
-                  ? 'bg-[#E85D2A]/15 text-[#E85D2A] border border-[#E85D2A]/30'
+                  ? 'bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/30'
                   : 'bg-white/5 text-neutral-400 border border-white/10 hover:text-white'
               }`}
               title={autoScroll ? 'Auto-scroll is active' : 'Click to re-align auto-scroll'}
@@ -351,9 +351,9 @@ export const LyricsModal: React.FC = () => {
         {showSearch && (
           <form
             onSubmit={handleManualSearch}
-            className="px-6 py-3 bg-[#151411] border-b border-white/10 flex items-center gap-3 shrink-0"
+            className="px-6 py-3 bg-[#181818] border-b border-white/10 flex items-center gap-3 shrink-0"
           >
-            <Search className="w-4 h-4 text-[#E85D2A] shrink-0" />
+            <Search className="w-4 h-4 text-[#1ed760] shrink-0" />
             <input
               type="text"
               value={customSearchQuery}
@@ -364,7 +364,7 @@ export const LyricsModal: React.FC = () => {
             <button
               type="submit"
               disabled={isSearching}
-              className="px-3.5 py-1.5 rounded-lg bg-[#E85D2A] text-black text-xs font-bold hover:bg-[#D94E1F] transition-all disabled:opacity-50 flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-lg bg-[#1ed760] text-black text-xs font-bold hover:bg-[#1db954] transition-all disabled:opacity-50 flex items-center gap-1.5"
             >
               {isSearching ? (
                 <>
@@ -384,7 +384,7 @@ export const LyricsModal: React.FC = () => {
           className="flex-1 overflow-y-auto px-6 sm:px-12 py-12 space-y-6 sm:space-y-8 text-center scrollbar-thin select-none"
         >
           <div className="py-2">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#E85D2A]/10 text-[#E85D2A] border border-[#E85D2A]/20">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#1ed760]/10 text-[#1ed760] border border-[#1ed760]/20">
               <Sparkles className="w-3.5 h-3.5" /> Full-Length Live Synchronized Karaoke
             </span>
           </div>
@@ -403,7 +403,7 @@ export const LyricsModal: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setShowSearch(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E85D2A] hover:bg-[#F26E3E] text-black text-xs font-bold transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1ed760] hover:bg-[#3be477] text-black text-xs font-bold transition-all cursor-pointer"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>Search Live Lyrics</span>
@@ -411,7 +411,7 @@ export const LyricsModal: React.FC = () => {
               </div>
             ) : (
               <div className="py-20 text-neutral-400 space-y-2">
-                <Mic2 className="w-8 h-8 text-[#E85D2A] mx-auto animate-pulse" />
+                <Mic2 className="w-8 h-8 text-[#1ed760] mx-auto animate-pulse" />
                 <p className="text-sm font-medium">Fetching exact live lyrics...</p>
               </div>
             )
@@ -434,7 +434,7 @@ export const LyricsModal: React.FC = () => {
                   }`}
                 >
                   {/* Timestamp tag on hover */}
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[11px] font-mono text-[#E85D2A] mr-2 inline-block">
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[11px] font-mono text-[#1ed760] mr-2 inline-block">
                     [{formatTime(line.time)}]
                   </span>
 
@@ -448,7 +448,7 @@ export const LyricsModal: React.FC = () => {
                     }`}
                   >
                     {isActive && (
-                      <span className="text-[#E85D2A] mr-2 inline-block animate-pulse">
+                      <span className="text-[#1ed760] mr-2 inline-block animate-pulse">
                         ▶
                       </span>
                     )}
@@ -460,7 +460,7 @@ export const LyricsModal: React.FC = () => {
           )}
 
           <div className="pt-12 pb-6 flex items-center justify-center gap-2 text-xs text-neutral-500">
-            <Music className="w-4 h-4 text-[#E85D2A] animate-pulse" />
+            <Music className="w-4 h-4 text-[#1ed760] animate-pulse" />
             <span>Interactive Live Sync: click any lyric line to jump playback directly</span>
           </div>
         </div>
@@ -480,7 +480,7 @@ export const LyricsModal: React.FC = () => {
               className="flex-1 h-2 bg-neutral-800 rounded-full cursor-pointer relative group overflow-hidden"
             >
               <div
-                className="h-full bg-[#E85D2A] rounded-full transition-all"
+                className="h-full bg-[#1ed760] rounded-full transition-all"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -499,7 +499,7 @@ export const LyricsModal: React.FC = () => {
                 <Heart
                   className={`w-5 h-5 ${
                     isLiked(currentSong.id)
-                      ? 'fill-[#E85D2A] text-[#E85D2A]'
+                      ? 'fill-[#1ed760] text-[#1ed760]'
                       : 'text-neutral-400'
                   }`}
                 />
@@ -515,7 +515,7 @@ export const LyricsModal: React.FC = () => {
               <button
                 onClick={toggleShuffle}
                 className={`p-2 rounded-full hover:bg-white/10 transition-colors ${
-                  isShuffle ? 'text-[#E85D2A]' : 'text-neutral-400 hover:text-white'
+                  isShuffle ? 'text-[#1ed760]' : 'text-neutral-400 hover:text-white'
                 }`}
                 title="Shuffle"
               >
@@ -532,7 +532,7 @@ export const LyricsModal: React.FC = () => {
 
               <button
                 onClick={togglePlay}
-                className="w-11 h-11 rounded-full bg-[#E85D2A] text-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg"
+                className="w-11 h-11 rounded-full bg-[#1ed760] text-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg"
                 title={isPlaying ? 'Pause' : 'Play'}
               >
                 {isPlaying ? (
@@ -553,7 +553,7 @@ export const LyricsModal: React.FC = () => {
               <button
                 onClick={toggleRepeat}
                 className={`p-2 rounded-full hover:bg-white/10 transition-colors ${
-                  isRepeat !== 'off' ? 'text-[#E85D2A]' : 'text-neutral-400 hover:text-white'
+                  isRepeat !== 'off' ? 'text-[#1ed760]' : 'text-neutral-400 hover:text-white'
                 }`}
                 title={`Repeat: ${isRepeat}`}
               >
@@ -585,7 +585,7 @@ export const LyricsModal: React.FC = () => {
                   setVolume(val);
                   if (val > 0 && isMuted) setIsMuted(false);
                 }}
-                className="hidden sm:block w-20 h-1 accent-[#E85D2A] bg-neutral-800 rounded-lg cursor-pointer"
+                className="hidden sm:block w-20 h-1 accent-[#1ed760] bg-neutral-800 rounded-lg cursor-pointer"
               />
             </div>
           </div>

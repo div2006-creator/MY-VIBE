@@ -70,7 +70,7 @@ export const Sidebar: React.FC = () => {
       title: 'My Vibes Journal',
       subtitle: 'Memories • Timeline',
       icon: Clock,
-      gradient: 'from-[#D94E1F] to-[#0f5b29]',
+      gradient: 'from-[#1db954] to-[#0f5b29]',
       iconClass: 'text-black',
     },
     {
@@ -102,7 +102,7 @@ export const Sidebar: React.FC = () => {
       title: 'Community Vibes',
       subtitle: 'Discover Listeners',
       icon: Compass,
-      gradient: 'from-[#006450] to-[#E85D2A]',
+      gradient: 'from-[#006450] to-[#1ed760]',
       iconClass: 'text-white',
     },
     {
@@ -110,8 +110,8 @@ export const Sidebar: React.FC = () => {
       title: 'Listening Stats',
       subtitle: 'Top Artists & Minutes',
       icon: BarChart3,
-      gradient: 'from-[#1D1B17] to-[#535353]',
-      iconClass: 'text-[#E85D2A]',
+      gradient: 'from-[#282828] to-[#535353]',
+      iconClass: 'text-[#1ed760]',
     },
   ];
 
@@ -126,12 +126,12 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="hidden lg:flex flex-col w-[268px] xl:w-[290px] bg-[#0E0E0C] rounded-lg overflow-hidden shrink-0 select-none h-full border border-white/[0.04]">
+    <aside className="hidden lg:flex flex-col w-[268px] xl:w-[290px] bg-[#121212] rounded-lg overflow-hidden shrink-0 select-none h-full border border-white/[0.04]">
       {/* Library Header */}
       <div className="px-4 pt-4 pb-3 flex items-center justify-between">
         <Link
           to="/playlists"
-          className="flex items-center gap-3 text-[#A8A195] hover:text-white transition-colors group"
+          className="flex items-center gap-3 text-[#b3b3b3] hover:text-white transition-colors group"
         >
           <Library className="w-6 h-6 group-hover:scale-105 transition-transform" />
           <span className="font-bold text-[15px] tracking-tight">Your Library</span>
@@ -139,7 +139,7 @@ export const Sidebar: React.FC = () => {
 
         <Link
           to="/create-vibe"
-          className="w-8 h-8 rounded-full flex items-center justify-center text-[#A8A195] hover:text-white hover:bg-[#1f1f1f] transition-all"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-[#b3b3b3] hover:text-white hover:bg-[#1f1f1f] transition-all"
           title="Create a new Vibe memory"
         >
           <Plus className="w-5 h-5" />
@@ -190,12 +190,12 @@ export const Sidebar: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <p
                       className={`text-sm font-semibold truncate ${
-                        active ? 'text-[#E85D2A]' : 'text-white'
+                        active ? 'text-[#1ed760]' : 'text-white'
                       }`}
                     >
                       {item.title}
                     </p>
-                    <p className="text-xs text-[#A8A195] truncate">{item.subtitle}</p>
+                    <p className="text-xs text-[#b3b3b3] truncate">{item.subtitle}</p>
                   </div>
                 </Link>
               );
@@ -209,7 +209,7 @@ export const Sidebar: React.FC = () => {
                   </span>
                   <Link
                     to="/playlists"
-                    className="text-[11px] font-semibold text-[#A8A195] hover:text-white hover:underline"
+                    className="text-[11px] font-semibold text-[#b3b3b3] hover:text-white hover:underline"
                   >
                     View all
                   </Link>
@@ -232,7 +232,7 @@ export const Sidebar: React.FC = () => {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-[#1D1B17] text-[#E85D2A]">
+                          <div className="w-full h-full flex items-center justify-center bg-[#282828] text-[#1ed760]">
                             <Disc3 className="w-5 h-5" />
                           </div>
                         )}
@@ -240,12 +240,12 @@ export const Sidebar: React.FC = () => {
                       <div className="min-w-0 flex-1">
                         <p
                           className={`text-sm font-semibold truncate ${
-                            active ? 'text-[#E85D2A]' : 'text-white'
+                            active ? 'text-[#1ed760]' : 'text-white'
                           }`}
                         >
                           {vibe.title}
                         </p>
-                        <p className="text-xs text-[#A8A195] truncate">
+                        <p className="text-xs text-[#b3b3b3] truncate">
                           Playlist • {vibe.songs?.length || vibe.songCount || 0} tracks
                         </p>
                       </div>
@@ -266,7 +266,7 @@ export const Sidebar: React.FC = () => {
                 </span>
                 <Link
                   to="/artists"
-                  className="text-[11px] font-semibold text-[#A8A195] hover:text-white hover:underline"
+                  className="text-[11px] font-semibold text-[#b3b3b3] hover:text-white hover:underline"
                 >
                   Show all
                 </Link>
@@ -284,7 +284,7 @@ export const Sidebar: React.FC = () => {
                       active ? 'bg-[#232323]' : 'hover:bg-[#1f1f1f]'
                     }`}
                   >
-                    <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-[#1D1B17]">
+                    <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-[#282828]">
                       <img
                         src={getArtistAvatar(artist.name, artist.avatarUrl, artist.songs?.[0]?.coverUrl)}
                         alt=""
@@ -303,12 +303,12 @@ export const Sidebar: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <p
                         className={`text-sm font-semibold truncate ${
-                          active ? 'text-[#E85D2A]' : 'text-white'
+                          active ? 'text-[#1ed760]' : 'text-white'
                         }`}
                       >
                         {artist.name}
                       </p>
-                      <p className="text-xs text-[#A8A195] truncate">
+                      <p className="text-xs text-[#b3b3b3] truncate">
                         Artist • {artist.songCount || artist.songs?.length || 1} songs
                       </p>
                     </div>

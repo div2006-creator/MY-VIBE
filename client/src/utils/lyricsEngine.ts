@@ -763,7 +763,7 @@ export async function fetchVerifiedLyricsForSong(
         return {
           synced: Boolean(data.isSynced),
           lines: data.lyrics,
-          source: data.source || 'VIBE Verified Live Sync',
+          source: data.source || 'Auralis Verified Live Sync',
         };
       }
     }
@@ -787,7 +787,7 @@ export async function fetchVerifiedLyricsForSong(
   if (!customQuery) {
     const curated = findCuratedLyrics(song.title, song.artist);
     if (curated) {
-      return { synced: true, lines: curated, source: 'VIBE Verified Studio Sync' };
+      return { synced: true, lines: curated, source: 'Auralis Verified Studio Sync' };
     }
   }
 

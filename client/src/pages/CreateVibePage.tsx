@@ -114,7 +114,7 @@ export const CreateVibePage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-full bg-[#0E0E0C] text-white pb-28 lg:pb-12 px-4 lg:px-8 pt-6">
+    <div className="min-h-full bg-[#121212] text-white pb-28 lg:pb-12 px-4 lg:px-8 pt-6">
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Page Header */}

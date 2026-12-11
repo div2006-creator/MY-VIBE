@@ -76,12 +76,12 @@ export const LikedSongsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-full bg-gradient-to-b from-[#5038a0]/70 via-[#0E0E0C] to-[#0E0E0C] text-white pb-28 lg:pb-12 select-none">
+    <div className="min-h-full bg-gradient-to-b from-[#5038a0]/70 via-[#121212] to-[#121212] text-white pb-28 lg:pb-12 select-none">
       {/* Playlist Header */}
       <div className="px-4 md:px-8 pt-6 pb-8 space-y-6">
         <Link
           to="/home"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/30 hover:bg-black/50 text-xs font-semibold text-[#A8A195] hover:text-white transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/30 hover:bg-black/50 text-xs font-semibold text-[#b3b3b3] hover:text-white transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Home</span>
@@ -99,7 +99,7 @@ export const LikedSongsPage: React.FC = () => {
             <h1 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight">
               Liked Songs
             </h1>
-            <p className="text-sm text-[#A8A195]">
+            <p className="text-sm text-[#b3b3b3]">
               {likedSongs.length} {likedSongs.length === 1 ? 'song' : 'songs'} in your collection
             </p>
           </div>
@@ -112,7 +112,7 @@ export const LikedSongsPage: React.FC = () => {
           <div className="flex items-center gap-4">
             <button
               onClick={() => playSong(likedSongs[0], undefined, likedSongs)}
-              className="w-14 h-14 rounded-full bg-[#E85D2A] hover:bg-[#F26E3E] text-black flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="w-14 h-14 rounded-full bg-[#1ed760] hover:bg-[#3be477] text-black flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
               title="Play Liked Songs"
             >
               <Play className="w-6 h-6 fill-black ml-0.5" />
@@ -131,14 +131,14 @@ export const LikedSongsPage: React.FC = () => {
         )}
 
         {likedSongs.length === 0 && !loading ? (
-          <div className="bg-[#151411] p-12 rounded-xl text-center border border-white/5 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-[#1D1B17] flex items-center justify-center mx-auto text-[#E85D2A]">
+          <div className="bg-[#181818] p-12 rounded-xl text-center border border-white/5 space-y-4">
+            <div className="w-16 h-16 rounded-full bg-[#282828] flex items-center justify-center mx-auto text-[#1ed760]">
               <Heart className="w-8 h-8" />
             </div>
             <div>
               <h3 className="text-xl font-bold text-white">Songs you like will appear here</h3>
-              <p className="text-sm text-[#A8A195] max-w-md mx-auto mt-1">
-                Save songs by tapping the heart icon anywhere in VIBE.
+              <p className="text-sm text-[#b3b3b3] max-w-md mx-auto mt-1">
+                Save songs by tapping the heart icon anywhere in Auralis.
               </p>
             </div>
             <Link
@@ -151,7 +151,7 @@ export const LikedSongsPage: React.FC = () => {
           </div>
         ) : (
           <div className="w-full">
-            <div className="grid grid-cols-12 gap-4 px-4 py-2 border-b border-white/10 text-xs font-semibold text-[#A8A195] uppercase tracking-wider">
+            <div className="grid grid-cols-12 gap-4 px-4 py-2 border-b border-white/10 text-xs font-semibold text-[#b3b3b3] uppercase tracking-wider">
               <div className="col-span-1 text-center">#</div>
               <div className="col-span-6 sm:col-span-5">Title</div>
               <div className="hidden sm:block sm:col-span-4">Album</div>
@@ -177,13 +177,13 @@ export const LikedSongsPage: React.FC = () => {
                         if (isCurrent) togglePlay();
                         else playSong(song, undefined, likedSongs);
                       }}
-                      className="col-span-1 flex items-center justify-center text-sm text-[#A8A195] tabular-nums"
+                      className="col-span-1 flex items-center justify-center text-sm text-[#b3b3b3] tabular-nums"
                     >
                       {isCurrent && isPlaying ? (
-                        <Pause className="w-4 h-4 text-[#E85D2A] fill-current" />
+                        <Pause className="w-4 h-4 text-[#1ed760] fill-current" />
                       ) : (
                         <>
-                          <span className={`group-hover:hidden ${isCurrent ? 'text-[#E85D2A] font-bold' : ''}`}>
+                          <span className={`group-hover:hidden ${isCurrent ? 'text-[#1ed760] font-bold' : ''}`}>
                             {idx + 1}
                           </span>
                           <Play className="w-3.5 h-3.5 fill-white text-white hidden group-hover:block ml-0.5" />
@@ -194,15 +194,15 @@ export const LikedSongsPage: React.FC = () => {
                     <div className="col-span-6 sm:col-span-5 flex items-center gap-3 min-w-0">
                       <img src={song.coverUrl} alt={song.title} className="w-10 h-10 rounded object-cover shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <h4 className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#E85D2A]' : 'text-white'}`}>
+                        <h4 className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#1ed760]' : 'text-white'}`}>
                           {song.title}
                         </h4>
-                        <p className="text-xs text-[#A8A195] truncate">{song.artist}</p>
+                        <p className="text-xs text-[#b3b3b3] truncate">{song.artist}</p>
                       </div>
                     </div>
 
                     <div className="hidden sm:block sm:col-span-4 min-w-0">
-                      <p className="text-xs text-[#A8A195] truncate">{song.album || 'Single'}</p>
+                      <p className="text-xs text-[#b3b3b3] truncate">{song.album || 'Single'}</p>
                     </div>
 
                     <div className="col-span-5 sm:col-span-2 flex items-center justify-end gap-3 pr-2">
@@ -211,12 +211,12 @@ export const LikedSongsPage: React.FC = () => {
                           e.stopPropagation();
                           toggleLike(song.id);
                         }}
-                        className="p-1 text-[#E85D2A] hover:scale-110 transition-transform"
+                        className="p-1 text-[#1ed760] hover:scale-110 transition-transform"
                         title={isLiked(song.id) ? 'Remove from Liked Songs' : 'Like Song'}
                       >
-                        <Heart className={`w-4 h-4 ${isLiked(song.id) ? 'fill-[#E85D2A]' : 'text-[#A8A195]'}`} />
+                        <Heart className={`w-4 h-4 ${isLiked(song.id) ? 'fill-[#1ed760]' : 'text-[#b3b3b3]'}`} />
                       </button>
-                      <span className="text-xs text-[#A8A195] tabular-nums">{formatTime(song.durationSec)}</span>
+                      <span className="text-xs text-[#b3b3b3] tabular-nums">{formatTime(song.durationSec)}</span>
                     </div>
                   </div>
                 );

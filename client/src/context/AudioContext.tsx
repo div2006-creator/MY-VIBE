@@ -458,7 +458,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       navigator.mediaSession.metadata = new MediaMetadata({
         title: currentSong.title,
         artist: currentSong.artist,
-        album: currentSong.album || 'VIBE',
+        album: currentSong.album || 'Auralis',
         artwork: currentSong.coverUrl
           ? [{ src: currentSong.coverUrl, sizes: '512x512', type: 'image/jpeg' }]
           : [],

@@ -46,7 +46,7 @@ export const VibesTimelinePage: React.FC = () => {
   const years = Object.keys(groupedVibes).sort((a, b) => b.localeCompare(a));
 
   return (
-    <div className="min-h-full bg-[#0E0E0C] text-white pb-28 lg:pb-12 px-4 lg:px-8 pt-6">
+    <div className="min-h-full bg-[#121212] text-white pb-28 lg:pb-12 px-4 lg:px-8 pt-6">
       <div className="max-w-5xl mx-auto space-y-10">
         
         {/* Top Header */}

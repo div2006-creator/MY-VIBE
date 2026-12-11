@@ -100,21 +100,21 @@ export const GenresRadioPage: React.FC = () => {
     <div className="min-h-screen pb-32 max-w-7xl mx-auto px-4 md:px-8 pt-6 space-y-8">
       
       {/* Page Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#D94E1F]/20 via-[#151411] to-[#151411] p-6 rounded-2xl border border-white/10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#1db954]/20 via-[#181818] to-[#181818] p-6 rounded-2xl border border-white/10">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Radio className="w-5 h-5 text-[#E85D2A] animate-pulse" />
-            <span className="text-xs uppercase tracking-widest text-[#E85D2A] font-bold">24/7 Radio Streams</span>
+            <Radio className="w-5 h-5 text-[#1ed760] animate-pulse" />
+            <span className="text-xs uppercase tracking-widest text-[#1ed760] font-bold">24/7 Radio Streams</span>
           </div>
           <h1 className="text-3xl font-extrabold text-white">Mood & Genre Radio Stations</h1>
-          <p className="text-xs md:text-sm text-[#A8A195] mt-1">
+          <p className="text-xs md:text-sm text-[#b3b3b3] mt-1">
             Endless automated sound streams tailored to your current mood.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="px-4 py-2 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/10 flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#E85D2A]" />
+            <Sparkles className="w-4 h-4 text-[#1ed760]" />
             <span>Smart Mood Radio Active</span>
           </span>
         </div>
@@ -154,7 +154,7 @@ export const GenresRadioPage: React.FC = () => {
                       if (isActiveStation) togglePlay();
                       else handleStartStation(station);
                     }}
-                    className="absolute inset-0 m-auto w-14 h-14 rounded-full bg-[#E85D2A] text-black flex items-center justify-center shadow-2xl hover:scale-110 transition-transform cursor-pointer"
+                    className="absolute inset-0 m-auto w-14 h-14 rounded-full bg-[#1ed760] text-black flex items-center justify-center shadow-2xl hover:scale-110 transition-transform cursor-pointer"
                   >
                     {isStationPlaying ? (
                       <Pause className="w-6 h-6 fill-current" />
@@ -164,21 +164,21 @@ export const GenresRadioPage: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2 mb-1 text-xs text-[#E85D2A] font-semibold">
+                <div className="flex items-center gap-2 mb-1 text-xs text-[#1ed760] font-semibold">
                   <span>{station.mood}</span>
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">{station.name}</h3>
-                <p className="text-xs text-[#A8A195] leading-relaxed font-normal">{station.description}</p>
+                <p className="text-xs text-[#b3b3b3] leading-relaxed font-normal">{station.description}</p>
               </div>
 
               <div className="relative z-10 pt-4 mt-4 border-t border-white/10 flex items-center justify-between">
-                <span className="text-[11px] text-[#A8A195] font-mono">
+                <span className="text-[11px] text-[#b3b3b3] font-mono">
                   {station.songs.length || allSongs.length} Tracks in Queue
                 </span>
 
                 <button
                   onClick={() => handleStartStation(station)}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 hover:bg-[#E85D2A] hover:text-black text-white transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 hover:bg-[#1ed760] hover:text-black text-white transition-all cursor-pointer"
                 >
                   <Radio className="w-3.5 h-3.5" />
                   <span>Launch Radio</span>

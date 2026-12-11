@@ -1,49 +1,49 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Home,
   Search,
+  Plus,
   LogIn,
   LogOut,
   Menu,
   X,
+  Mic2,
+  ChevronLeft,
+  ChevronRight,
   Heart,
-  Plus,
+  Clock,
+  Compass,
+  Radio,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useAudio } from '../context/AudioContext';
-import { VibeWordmark } from './VibeWordmark';
 
 export const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { currentSong, isPlaying, togglePlay, likedSongIds } = useAudio();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchInput, setSearchInput] = useState('');
 
-  const primaryLinks = [
-    { path: '/home', label: 'Discover' },
-    { path: '/explore', label: 'Explore' },
-    { path: '/playlists', label: 'Collections' },
-    { path: '/artists', label: 'Artists' },
-    { path: '/search', label: 'Search' },
-  ];
-
-  const mobileExtendedLinks = [
-    { path: '/home', label: '01 / Discover' },
-    { path: '/explore', label: '02 / Explore' },
-    { path: '/playlists', label: '03 / Collections' },
-    { path: '/search', label: '04 / Search' },
-    { path: '/artists', label: '05 / Artists' },
-    { path: '/liked-songs', label: '06 / Liked Archive' },
-    { path: '/my-vibes', label: '07 / My Vibes Journal' },
-    { path: '/genres', label: '08 / Genres & Radio' },
-    { path: '/live', label: '09 / Live Lounge' },
-    { path: '/analytics', label: '10 / Listening Pulse' },
+  const mobileNavLinks = [
+    { path: '/home', label: 'Home', icon: Home },
+    { path: '/search', label: 'Search', icon: Search },
+    { path: '/artists', label: 'Artists', icon: Mic2 },
+    { path: '/liked-songs', label: 'Liked Songs', icon: Heart },
+    { path: '/my-vibes', label: 'My Vibes', icon: Clock },
+    { path: '/genres', label: 'Genres & Radio', icon: Radio },
+    { path: '/explore', label: 'Explore Vibes', icon: Compass },
   ];
 
   const isActive = (path: string) => {
     if (path === '/home' && location.pathname === '/') return true;
-    return location.pathname === path || location.pathname.startsWith(`${path}/`);
+    return location.pathname.startsWith(path);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchInput.trim();
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
   };
 
   const avatarSrc =
@@ -52,110 +52,140 @@ export const Navbar: React.FC = () => {
       : '/minecraft-avatar.jpg';
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0E0E0C]/92 backdrop-blur-md border-b border-[#F5F0E6]/10 select-none shrink-0">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-        {/* Left: VIBE Wordmark */}
-        <Link
-          to="/home"
-          className="inline-flex items-center gap-3 group shrink-0"
-          title="VIBE — Music for every version of you."
-        >
-          <VibeWordmark size="md" isPlaying={isPlaying} />
-        </Link>
-
-        {/* Center: Clean Editorial Navigation */}
-        <nav
-          aria-label="Primary"
-          className="hidden lg:flex items-center gap-8"
-        >
-          {primaryLinks.map((item) => {
-            const active = isActive(item.path);
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`relative py-1 text-xs font-semibold uppercase tracking-[0.16em] transition-colors ${
-                  active
-                    ? 'text-[#F5F0E6]'
-                    : 'text-[#8A8478] hover:text-[#F5F0E6]'
-                }`}
-              >
-                {item.label}
-                {active && (
-                  <span className="absolute left-0 right-0 -bottom-[21px] h-[2px] bg-[#E85D2A]" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Right: Minimal Player Indicator + Saved + Profile */}
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
-          {currentSong && (
-            <button
-              type="button"
-              onClick={togglePlay}
-              className="flex items-center gap-2.5 px-3 py-1.5 border border-[#F5F0E6]/12 hover:border-[#E85D2A]/60 bg-[#151411] transition-colors max-w-[230px] cursor-pointer"
-              title={isPlaying ? 'Pause current track' : 'Resume current track'}
-            >
-              <span className="flex items-end gap-[2px] h-3 shrink-0">
-                <span className={`w-[2px] bg-[#E85D2A] ${isPlaying ? 'animate-eq-1' : 'h-1.5'}`} />
-                <span className={`w-[2px] bg-[#F5F0E6] ${isPlaying ? 'animate-eq-2' : 'h-2.5'}`} />
-                <span className={`w-[2px] bg-[#E85D2A] ${isPlaying ? 'animate-eq-3' : 'h-1'}`} />
-              </span>
-              <span className="font-mono-spec text-[10px] uppercase tracking-[0.08em] text-[#C8C0B2] truncate">
-                {currentSong.title}
-              </span>
-            </button>
-          )}
-
+    <header className="sticky top-0 z-40 bg-black px-3 lg:px-4 py-2.5 select-none shrink-0">
+      <div className="flex items-center justify-between gap-3">
+        {/* Mobile View Left: Minecraft Profile Avatar + Auralis Brand */}
+        <div className="flex lg:hidden items-center gap-2.5">
           <Link
-            to="/liked-songs"
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[11px] font-mono-spec uppercase tracking-[0.1em] transition-colors ${
-              isActive('/liked-songs')
-                ? 'border-[#E85D2A] text-[#F5F0E6] bg-[#1D1B17]'
-                : 'border-[#F5F0E6]/12 text-[#A8A195] hover:text-[#F5F0E6] hover:border-[#F5F0E6]/30'
-            }`}
-            title="Liked Songs"
+            to="/profile"
+            className="w-8 h-8 rounded-full overflow-hidden bg-[#282828] ring-2 ring-[#1db954]/60 flex items-center justify-center active:scale-95 transition-transform"
+            title="Profile"
           >
-            <Heart className="w-3.5 h-3.5 text-[#E85D2A]" />
-            <span>{likedSongIds.length}</span>
+            <img src={avatarSrc} alt="Profile" className="w-full h-full object-cover" />
+          </Link>
+          <Link to="/home" className="flex items-center gap-2">
+            <span className="font-extrabold text-base tracking-tight text-white">
+              Auralis
+            </span>
+          </Link>
+        </div>
+
+        {/* Desktop Left: Brand Logo + History Arrows */}
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
+          <Link to="/home" className="flex items-center gap-2.5 group pr-1">
+            <img
+              src="/vibe-logo.png"
+              alt="Auralis"
+              className="w-8 h-8 rounded-full object-cover ring-1 ring-white/15 group-hover:scale-105 transition-transform bg-[#121212]"
+            />
+            <span className="font-extrabold text-lg tracking-tight text-white">
+              Auralis
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-1.5 ml-1">
+            <button
+              onClick={() => window.history.back()}
+              className="w-8 h-8 rounded-full bg-[#121212] hover:bg-[#1f1f1f] flex items-center justify-center text-[#b3b3b3] hover:text-white active:scale-95 transition-all cursor-pointer"
+              title="Go back"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => window.history.forward()}
+              className="w-8 h-8 rounded-full bg-[#121212] hover:bg-[#1f1f1f] flex items-center justify-center text-[#b3b3b3] hover:text-white active:scale-95 transition-all cursor-pointer"
+              title="Go forward"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop Center: Home Circular Button + Wide Streaming Search Bar */}
+        <div className="hidden md:flex items-center gap-2 flex-1 max-w-[540px] mx-auto">
+          <Link
+            to="/home"
+            className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-all hover:scale-105 ${
+              isActive('/home')
+                ? 'bg-[#282828] text-white'
+                : 'bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:bg-[#2a2a2a]'
+            }`}
+            title="Home"
+          >
+            <Home className="w-5 h-5" />
+          </Link>
+
+          <form
+            onSubmit={handleSearchSubmit}
+            className="flex-1 flex items-center bg-[#1f1f1f] hover:bg-[#2a2a2a] focus-within:bg-[#242424] focus-within:ring-2 focus-within:ring-white rounded-full px-3.5 h-11 transition-all group"
+          >
+            <Search className="w-5 h-5 text-[#b3b3b3] group-focus-within:text-white shrink-0 mr-3" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onFocus={() => {
+                if (location.pathname !== '/search' && !searchInput) {
+                  // Allow typing seamlessly before submit or clicking Search
+                }
+              }}
+              placeholder="What do you want to play?"
+              className="w-full bg-transparent text-sm text-white placeholder-[#b3b3b3] outline-none"
+            />
+            <div className="h-5 w-px bg-white/15 mx-2.5 shrink-0" />
+            <Link
+              to="/genres"
+              className="text-[#b3b3b3] hover:text-white transition-colors shrink-0"
+              title="Browse Genres & Radio"
+            >
+              <Compass className="w-5 h-5" />
+            </Link>
+          </form>
+        </div>
+
+        {/* Desktop Right Actions */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <Link
+            to="/artists"
+            className={`hidden xl:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+              isActive('/artists')
+                ? 'bg-white text-black'
+                : 'text-[#b3b3b3] hover:text-white hover:scale-105'
+            }`}
+          >
+            Artists
           </Link>
 
           <Link
-            to="/my-vibes"
-            className={`px-3 py-1.5 border text-[11px] font-mono-spec uppercase tracking-[0.12em] transition-colors ${
-              isActive('/my-vibes') || isActive('/create-vibe')
-                ? 'border-[#E85D2A] text-[#F5F0E6]'
-                : 'border-[#F5F0E6]/12 text-[#A8A195] hover:text-[#F5F0E6]'
-            }`}
+            to="/create-vibe"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-black font-bold text-xs hover:scale-105 active:scale-95 transition-all shadow-md"
           >
-            Journal
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>Create Vibe</span>
           </Link>
 
           {user ? (
-            <div className="flex items-center gap-2 pl-2 border-l border-[#F5F0E6]/12">
+            <div className="flex items-center gap-2 pl-1">
               <Link
                 to="/profile"
-                className="flex items-center gap-2 pr-1 group"
-                title={user.name || 'Profile'}
+                className="flex items-center gap-2 p-1 pr-3 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] transition-all group"
+                title={user.name}
               >
                 <img
                   src={avatarSrc}
                   alt={user.name}
-                  className="w-7 h-7 object-cover border border-[#F5F0E6]/25 group-hover:border-[#E85D2A] transition-colors"
+                  className="w-8 h-8 rounded-full object-cover ring-2 ring-[#1db954]/70 group-hover:ring-[#1ed760] transition-all"
                 />
-                <span className="text-xs font-medium text-[#C8C0B2] group-hover:text-[#F5F0E6] max-w-[100px] truncate">
-                  {user.name}
+                <span className="hidden xl:inline text-xs font-bold text-white truncate max-w-[90px]">
+                  {user.name.split(' ')[0]}
                 </span>
               </Link>
               <button
-                type="button"
                 onClick={() => {
                   logout();
                   navigate('/auth');
                 }}
-                className="p-2 text-[#8A8478] hover:text-[#E85D2A] transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] flex items-center justify-center text-[#b3b3b3] hover:text-white transition-colors cursor-pointer"
                 title="Log Out"
               >
                 <LogOut className="w-4 h-4" />
@@ -164,43 +194,26 @@ export const Navbar: React.FC = () => {
           ) : (
             <Link
               to="/auth"
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#F5F0E6] text-[#0E0E0C] text-xs font-bold uppercase tracking-wider hover:bg-[#E85D2A] hover:text-[#0E0E0C] transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-black bg-[#1ed760] hover:bg-[#3be477] transition-all"
             >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Sign In</span>
+              <LogIn className="w-4 h-4" />
+              <span>Log in</span>
             </Link>
           )}
         </div>
 
-        {/* Mobile Right Actions */}
+        {/* Mobile Right Actions: Search + Menu */}
         <div className="flex lg:hidden items-center gap-2">
-          {currentSong && (
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={isPlaying ? 'Pause playback' : 'Play playback'}
-              className="px-2.5 py-1.5 border border-[#F5F0E6]/15 bg-[#151411] flex items-center gap-1.5 max-w-[130px]"
-            >
-              <span className="flex items-end gap-[2px] h-3 shrink-0">
-                <span className={`w-[2px] bg-[#E85D2A] ${isPlaying ? 'animate-eq-1' : 'h-1.5'}`} />
-                <span className={`w-[2px] bg-[#F5F0E6] ${isPlaying ? 'animate-eq-2' : 'h-2.5'}`} />
-              </span>
-              <span className="font-mono-spec text-[9px] uppercase truncate text-[#C8C0B2]">
-                {currentSong.title}
-              </span>
-            </button>
-          )}
           <Link
             to="/search"
-            className="w-9 h-9 border border-[#F5F0E6]/15 flex items-center justify-center text-[#F5F0E6]"
-            aria-label="Search"
+            className="w-9 h-9 rounded-full bg-[#1f1f1f] flex items-center justify-center text-white"
+            title="Search"
           >
             <Search className="w-4 h-4" />
           </Link>
           <button
-            type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="w-9 h-9 border border-[#F5F0E6]/15 flex items-center justify-center text-[#F5F0E6]"
+            className="w-9 h-9 rounded-full bg-[#1f1f1f] flex items-center justify-center text-white"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -208,61 +221,48 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Full Editorial Navigation Drawer */}
+      {/* Mobile Menu Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#F5F0E6]/12 bg-[#0E0E0C] px-4 py-5 space-y-4">
-          <div className="grid grid-cols-1 divide-y divide-[#F5F0E6]/10 border-y border-[#F5F0E6]/10">
-            {mobileExtendedLinks.map((link) => {
-              const active = isActive(link.path);
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setMobileOpen(false)}
-                  className={`py-3 flex items-center justify-between font-mono-spec text-xs uppercase tracking-[0.16em] ${
-                    active ? 'text-[#E85D2A] font-bold' : 'text-[#C8C0B2]'
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  <span>→</span>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="lg:hidden mt-3 pt-3 pb-3 border-t border-white/10 bg-[#121212] rounded-xl p-3 flex flex-col gap-1.5 shadow-2xl">
+          {mobileNavLinks.map((link) => {
+            const Icon = link.icon;
+            const active = isActive(link.path);
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold ${
+                  active
+                    ? 'bg-[#282828] text-[#1ed760]'
+                    : 'text-[#b3b3b3] hover:text-white hover:bg-[#1f1f1f]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{link.label}</span>
+              </Link>
+            );
+          })}
+          <div className="pt-2 mt-1 border-t border-white/10 flex flex-col gap-2">
             <Link
               to="/create-vibe"
               onClick={() => setMobileOpen(false)}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 bg-[#E85D2A] text-[#0E0E0C] font-bold text-xs uppercase tracking-wider"
+              className="flex items-center justify-center gap-2 py-2.5 rounded-full font-bold text-xs bg-[#1ed760] text-black"
             >
               <Plus className="w-4 h-4" />
-              <span>New Vibe Memory</span>
+              <span>Create Vibe Memory</span>
             </Link>
-
-            {user && (
-              <Link
-                to="/profile"
-                onClick={() => setMobileOpen(false)}
-                className="px-3 py-2 border border-[#F5F0E6]/20 flex items-center gap-2"
-              >
-                <img src={avatarSrc} alt="Profile" className="w-5 h-5 object-cover" />
-                <span className="text-xs font-mono-spec text-[#F5F0E6]">Profile</span>
-              </Link>
-            )}
-
             {user && (
               <button
-                type="button"
                 onClick={() => {
                   setMobileOpen(false);
                   logout();
                   navigate('/auth');
                 }}
-                className="p-2.5 border border-[#F5F0E6]/15 text-[#A8A195]"
-                aria-label="Log Out"
+                className="flex items-center justify-center gap-2 py-2 rounded-full text-xs font-semibold text-[#b3b3b3] bg-[#1f1f1f]"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Log Out</span>
               </button>
             )}
           </div>
