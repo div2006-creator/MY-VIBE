@@ -18,6 +18,7 @@ import {
   ChevronDown,
   Maximize2,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAudio } from '../context/AudioContext';
 import type { LyricLine } from '../types';
 import { fetchVerifiedLyricsForSong } from '../utils/lyricsEngine';
@@ -60,12 +61,12 @@ export const Player: React.FC = () => {
   const [prevVol, setPrevVol] = useState(0.8);
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [isSleepOpen, setIsSleepOpen] = useState(false);
-  const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
+  const [isExpandedPlayerOpen, setIsExpandedPlayerOpen] = useState(false);
   const [previewLyrics, setPreviewLyrics] = useState<LyricLine[]>([]);
 
-  // Load synchronized live lyrics preview when mobile preview sheet is open
+  // Load synchronized live lyrics preview when expanded player is open
   useEffect(() => {
-    if (!currentSong || !isMobilePreviewOpen) return;
+    if (!currentSong || !isExpandedPlayerOpen) return;
     let active = true;
 
     const cacheKey = `auralis_lyrics_v3_${currentSong.id}`;
@@ -102,12 +103,12 @@ export const Player: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [currentSong?.id, isMobilePreviewOpen]);
+  }, [currentSong?.id, isExpandedPlayerOpen]);
 
   useEffect(() => {
     const handleHardwareBack = (e: Event) => {
-      if (isMobilePreviewOpen) {
-        setIsMobilePreviewOpen(false);
+      if (isExpandedPlayerOpen) {
+        setIsExpandedPlayerOpen(false);
         e.preventDefault();
         return;
       }
@@ -123,7 +124,7 @@ export const Player: React.FC = () => {
     };
     window.addEventListener('vibe_hardware_back', handleHardwareBack);
     return () => window.removeEventListener('vibe_hardware_back', handleHardwareBack);
-  }, [isMobilePreviewOpen, isQueueOpen, isSleepOpen]);
+  }, [isExpandedPlayerOpen, isQueueOpen, isSleepOpen]);
 
   if (!currentSong) return null;
 
@@ -161,248 +162,315 @@ export const Player: React.FC = () => {
       <SleepTimerModal isOpen={isSleepOpen} onClose={() => setIsSleepOpen(false)} />
 
       {/* ============================================================== */}
-      {/* 📱 MOBILE EXPANDED NOW PLAYING PREVIEW + LIVE LYRICS CARD      */}
+      {/* EXPANDABLE FULL-SCREEN VIBE PLAYER (MOBILE + DESKTOP)          */}
       {/* ============================================================== */}
-      {isMobilePreviewOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-gradient-to-b from-[#1a2e22] via-[#121212] to-black text-white flex flex-col justify-between p-5 pb-7 overflow-y-auto select-none animate-fade-in">
-          {/* Top Bar */}
-          <div className="flex items-center justify-between gap-3 shrink-0">
-            <button
-              onClick={() => setIsMobilePreviewOpen(false)}
-              className="p-2 -ml-2 rounded-full text-white/80 hover:text-white active:scale-95"
-              title="Minimize player"
-            >
-              <ChevronDown className="w-6 h-6" />
-            </button>
-            <div className="text-center min-w-0 flex-1">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#b3b3b3] font-bold">
-                Now Playing
-              </p>
-              <p className="text-xs font-semibold text-white truncate">
-                {activeVibe ? activeVibe.title : currentSong.album || 'Auralis Audio'}
-              </p>
-            </div>
-            <div className="flex items-center gap-1">
+      <AnimatePresence>
+        {isExpandedPlayerOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 28 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[70] bg-[#0E0E0C] text-[#F5F0E6] flex flex-col justify-between p-5 sm:p-8 lg:px-14 overflow-y-auto select-none"
+          >
+            {/* Top Bar */}
+            <div className="max-w-5xl w-full mx-auto flex items-center justify-between gap-4 shrink-0 border-b border-[#F5F0E6]/10 pb-4">
               <button
-                onClick={openLyrics}
-                className="p-2 rounded-full text-[#1ed760] hover:bg-white/10 active:scale-95"
-                title="Live Lyrics"
+                type="button"
+                onClick={() => setIsExpandedPlayerOpen(false)}
+                className="inline-flex items-center gap-2 text-xs font-mono-spec uppercase tracking-[0.16em] text-[#A8A195] hover:text-[#F5F0E6] transition-colors cursor-pointer"
+                title="Minimize player"
               >
-                <Mic2 className="w-5 h-5" />
+                <ChevronDown className="w-5 h-5" />
+                <span>Minimize</span>
               </button>
-              <button
-                onClick={() => setIsQueueOpen(true)}
-                className="p-2 rounded-full text-white/80 hover:text-white active:scale-95"
-                title="Queue"
-              >
-                <ListMusic className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
 
-          {/* Center Artwork (Tap again to open Live Lyrics) */}
-          <div className="my-5 flex flex-col items-center">
-            <div
-              onClick={openLyrics}
-              className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.85)] border border-white/10 cursor-pointer active:scale-[0.98] transition-transform"
-              title="Tap artwork for full-screen Live Lyrics"
-            >
-              <img
-                src={currentSong.coverUrl}
-                alt={currentSong.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-bold text-[#1ed760] flex items-center gap-1 border border-white/10">
-                <Mic2 className="w-3 h-3" />
-                <span>Tap for Lyrics</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Track Metadata + Like + Progress + Controls */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-extrabold text-white truncate leading-tight">
-                  {currentSong.title}
-                </h2>
-                <p className="text-sm text-[#b3b3b3] truncate mt-0.5">
-                  {currentSong.artist}
+              <div className="text-center min-w-0 flex-1">
+                <p className="font-mono-spec text-[10px] uppercase tracking-[0.22em] text-[#E85D2A]">
+                  NOW PLAYING // VIBE
+                </p>
+                <p className="text-xs font-medium text-[#C8C0B2] truncate mt-0.5">
+                  {activeVibe ? activeVibe.title : currentSong.album || 'Online Stream'}
                 </p>
               </div>
-              <button
-                onClick={() => toggleLike(currentSong.id)}
-                className="p-2 rounded-full active:scale-90 transition-transform shrink-0"
-                title={liked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
-              >
-                <Heart
-                  className={`w-6 h-6 ${
-                    liked ? 'text-[#1ed760] fill-[#1ed760]' : 'text-[#b3b3b3]'
-                  }`}
-                />
-              </button>
-            </div>
 
-            {/* Scrubber */}
-            <div className="space-y-1.5">
-              <div className="relative h-1.5 bg-white/20 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#1ed760] rounded-full"
-                  style={{ width: `${progressPct}%` }}
-                />
-                <input
-                  type="range"
-                  min={0}
-                  max={duration || 100}
-                  value={currentTime}
-                  onChange={(e) => seek(Number(e.target.value))}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                />
-              </div>
-              <div className="flex justify-between text-[11px] text-[#b3b3b3] tabular-nums">
-                <span>{formatTime(currentTime)}</span>
-                <span>{formatTime(duration)}</span>
-              </div>
-            </div>
-
-            {/* Main Controls */}
-            <div className="flex items-center justify-between px-1">
-              <button
-                onClick={toggleShuffle}
-                className={`p-2 ${isShuffle ? 'text-[#1ed760]' : 'text-[#b3b3b3]'}`}
-                title="Shuffle"
-              >
-                <Shuffle className="w-5 h-5" />
-              </button>
-              <button
-                onClick={prevSong}
-                className="p-2 text-white active:scale-95"
-                title="Previous"
-              >
-                <SkipBack className="w-7 h-7 fill-current" />
-              </button>
-              <button
-                onClick={togglePlay}
-                className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center shadow-2xl active:scale-95 transition-transform"
-                title={isPlaying ? 'Pause' : 'Play'}
-              >
-                {isPlaying ? (
-                  <Pause className="w-7 h-7 fill-current" />
-                ) : (
-                  <Play className="w-7 h-7 fill-current ml-1" />
-                )}
-              </button>
-              <button
-                onClick={nextSong}
-                className="p-2 text-white active:scale-95"
-                title="Next"
-              >
-                <SkipForward className="w-7 h-7 fill-current" />
-              </button>
-              <button
-                onClick={toggleRepeat}
-                className={`relative p-2 ${isRepeat !== 'off' ? 'text-[#1ed760]' : 'text-[#b3b3b3]'}`}
-                title={`Repeat (${isRepeat})`}
-              >
-                <Repeat className="w-5 h-5" />
-                {isRepeat === 'one' && (
-                  <span className="absolute top-1 right-1 text-[9px] font-bold text-[#1ed760]">1</span>
-                )}
-              </button>
-            </div>
-
-            {/* Utility Row */}
-            <div className="flex items-center justify-between pt-1 text-xs text-[#b3b3b3]">
-              <button
-                onClick={toggleAutoplay}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${
-                  isAutoplay ? 'bg-[#1ed760]/15 text-[#1ed760]' : 'bg-white/5 text-[#b3b3b3]'
-                }`}
-              >
-                <InfinityIcon className="w-3.5 h-3.5" />
-                <span>Autoplay {isAutoplay ? 'ON' : 'OFF'}</span>
-              </button>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={toggleEqualizer}
-                  className="p-2 rounded-full bg-white/5 text-[#b3b3b3] hover:text-white"
-                  title="Equalizer"
+                  type="button"
+                  onClick={openLyrics}
+                  className="px-2.5 py-1.5 border border-[#F5F0E6]/15 hover:border-[#E85D2A] text-xs font-mono-spec uppercase tracking-wider text-[#F5F0E6] flex items-center gap-1.5 cursor-pointer"
+                  title="Full Screen Live Lyrics"
                 >
-                  <Sliders className="w-4 h-4" />
+                  <Mic2 className="w-3.5 h-3.5 text-[#E85D2A]" />
+                  <span className="hidden sm:inline">Lyrics</span>
                 </button>
                 <button
-                  onClick={() => setIsSleepOpen(true)}
-                  className={`p-2 rounded-full bg-white/5 ${
-                    remainingSleepSeconds !== null ? 'text-[#1ed760]' : 'text-[#b3b3b3]'
-                  }`}
-                  title="Sleep Timer"
+                  type="button"
+                  onClick={() => setIsQueueOpen(true)}
+                  className="p-2 border border-[#F5F0E6]/15 hover:border-[#F5F0E6]/40 text-[#C8C0B2] hover:text-[#F5F0E6] cursor-pointer"
+                  title="Queue"
                 >
-                  <Moon className="w-4 h-4" />
+                  <ListMusic className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Live Lyrics Preview Card (Tap to Expand Full Live Lyrics) */}
-            <div
-              onClick={openLyrics}
-              className="mt-2 rounded-2xl bg-gradient-to-br from-[#1db954]/25 via-[#181818] to-[#121212] border border-[#1ed760]/25 p-4 cursor-pointer active:scale-[0.99] transition-all space-y-2.5"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Mic2 className="w-4 h-4 text-[#1ed760]" />
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-white">
-                    Live Lyrics
-                  </span>
+            {/* Center Editorial Stage */}
+            <div className="max-w-5xl w-full mx-auto my-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Left: Artwork Frame */}
+              <div className="lg:col-span-6 flex flex-col items-center">
+                <div
+                  onClick={openLyrics}
+                  className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 border border-[#F5F0E6]/20 bg-[#151411] p-2.5 cursor-pointer group"
+                  title="Tap artwork to open full synchronized lyrics"
+                >
+                  <motion.img
+                    key={currentSong.id}
+                    initial={{ opacity: 0.4, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.35 }}
+                    src={currentSong.coverUrl}
+                    alt={currentSong.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute bottom-4 right-4 px-3 py-1.5 bg-[#0E0E0C]/90 border border-[#F5F0E6]/20 font-mono-spec text-[10px] uppercase tracking-wider text-[#E85D2A] flex items-center gap-1.5">
+                    <Mic2 className="w-3 h-3" />
+                    <span>Tap for Lyrics</span>
+                  </div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1ed760] bg-black/40 px-2.5 py-1 rounded-full">
-                  <Maximize2 className="w-3 h-3" />
-                  <span>Expand</span>
-                </span>
               </div>
 
-              {previewLyrics.length > 0 ? (
-                <div className="space-y-1.5 min-h-[56px]">
-                  <p className="text-base font-extrabold text-white leading-snug line-clamp-2">
-                    {activePreviewIdx >= 0
-                      ? previewLyrics[activePreviewIdx]?.text
-                      : previewLyrics[0]?.text}
-                  </p>
-                  {previewLyrics[activePreviewIdx >= 0 ? activePreviewIdx + 1 : 1] && (
-                    <p className="text-xs font-medium text-white/60 line-clamp-1">
-                      {previewLyrics[activePreviewIdx >= 0 ? activePreviewIdx + 1 : 1]?.text}
+              {/* Right: Metadata, Controls & Live Lyrics Excerpt */}
+              <div className="lg:col-span-6 space-y-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    {currentSong.genre && (
+                      <p className="font-mono-spec text-[10px] uppercase tracking-[0.2em] text-[#8A8478] mb-2">
+                        {currentSong.genre}
+                      </p>
+                    )}
+                    <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-[#F5F0E6] leading-[1.08] tracking-tight">
+                      {currentSong.title}
+                    </h2>
+                    <p className="font-serif italic text-xl sm:text-2xl text-[#C8C0B2] mt-1">
+                      {currentSong.artist}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => toggleLike(currentSong.id)}
+                    className="p-2.5 border border-[#F5F0E6]/15 hover:border-[#E85D2A] transition-colors shrink-0 cursor-pointer"
+                    title={liked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
+                  >
+                    <Heart
+                      className={`w-5 h-5 ${
+                        liked ? 'text-[#E85D2A] fill-[#E85D2A]' : 'text-[#A8A195]'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Scrubber */}
+                <div className="space-y-2">
+                  <div className="relative h-1.5 bg-[#F5F0E6]/15 cursor-pointer">
+                    <div
+                      className="h-full bg-[#E85D2A] transition-all"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                    <input
+                      type="range"
+                      min={0}
+                      max={duration || 100}
+                      value={currentTime}
+                      onChange={(e) => seek(Number(e.target.value))}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </div>
+                  <div className="flex justify-between font-mono-spec text-[11px] text-[#8A8478] tabular-nums">
+                    <span>{formatTime(currentTime)}</span>
+                    <span>{formatTime(duration)}</span>
+                  </div>
+                </div>
+
+                {/* Primary Controls */}
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    type="button"
+                    onClick={toggleShuffle}
+                    className={`p-2 transition-colors cursor-pointer ${
+                      isShuffle ? 'text-[#E85D2A]' : 'text-[#8A8478] hover:text-[#F5F0E6]'
+                    }`}
+                    title="Shuffle"
+                  >
+                    <Shuffle className="w-5 h-5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={prevSong}
+                    className="p-2 text-[#F5F0E6] hover:text-[#E85D2A] transition-colors cursor-pointer"
+                    title="Previous"
+                  >
+                    <SkipBack className="w-7 h-7 fill-current" />
+                  </button>
+
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.94 }}
+                    onClick={togglePlay}
+                    className="w-16 h-16 rounded-full bg-[#F5F0E6] hover:bg-[#E85D2A] text-[#0E0E0C] flex items-center justify-center transition-colors cursor-pointer"
+                    title={isPlaying ? 'Pause' : 'Play'}
+                  >
+                    {isPlaying ? (
+                      <Pause className="w-7 h-7 fill-current" />
+                    ) : (
+                      <Play className="w-7 h-7 fill-current ml-0.5" />
+                    )}
+                  </motion.button>
+
+                  <button
+                    type="button"
+                    onClick={nextSong}
+                    className="p-2 text-[#F5F0E6] hover:text-[#E85D2A] transition-colors cursor-pointer"
+                    title="Next"
+                  >
+                    <SkipForward className="w-7 h-7 fill-current" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={toggleRepeat}
+                    className={`relative p-2 transition-colors cursor-pointer ${
+                      isRepeat !== 'off' ? 'text-[#E85D2A]' : 'text-[#8A8478] hover:text-[#F5F0E6]'
+                    }`}
+                    title={`Repeat (${isRepeat})`}
+                  >
+                    <Repeat className="w-5 h-5" />
+                    {isRepeat === 'one' && (
+                      <span className="absolute top-1 right-1 text-[9px] font-bold text-[#E85D2A]">1</span>
+                    )}
+                  </button>
+                </div>
+
+                {/* Utility Bar */}
+                <div className="flex items-center justify-between pt-2 border-t border-[#F5F0E6]/10 text-xs">
+                  <button
+                    type="button"
+                    onClick={toggleAutoplay}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 border font-mono-spec text-[10px] uppercase tracking-wider cursor-pointer ${
+                      isAutoplay
+                        ? 'border-[#E85D2A] text-[#E85D2A] bg-[#1D1B17]'
+                        : 'border-[#F5F0E6]/15 text-[#8A8478]'
+                    }`}
+                  >
+                    <InfinityIcon className="w-3.5 h-3.5" />
+                    <span>Autoplay {isAutoplay ? 'ON' : 'OFF'}</span>
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openReliveModal(activeVibe || undefined)}
+                      className="p-2 border border-[#F5F0E6]/12 text-[#A8A195] hover:text-[#E85D2A] cursor-pointer"
+                      title="Relive Memory"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleEqualizer}
+                      className="p-2 border border-[#F5F0E6]/12 text-[#A8A195] hover:text-[#F5F0E6] cursor-pointer"
+                      title="Equalizer"
+                    >
+                      <Sliders className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsSleepOpen(true)}
+                      className={`p-2 border border-[#F5F0E6]/12 cursor-pointer ${
+                        remainingSleepSeconds !== null ? 'text-[#E85D2A]' : 'text-[#A8A195] hover:text-[#F5F0E6]'
+                      }`}
+                      title="Sleep Timer"
+                    >
+                      <Moon className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Synchronized Live Lyrics Preview */}
+                <div
+                  onClick={openLyrics}
+                  className="border border-[#F5F0E6]/15 bg-[#151411] hover:border-[#E85D2A]/60 p-4 cursor-pointer transition-colors space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-spec text-[10px] uppercase tracking-[0.18em] text-[#E85D2A] flex items-center gap-1.5">
+                      <Mic2 className="w-3.5 h-3.5" />
+                      Live Lyrics Preview
+                    </span>
+                    <span className="font-mono-spec text-[10px] uppercase tracking-wider text-[#A8A195] flex items-center gap-1">
+                      <Maximize2 className="w-3 h-3" />
+                      Expand
+                    </span>
+                  </div>
+
+                  {previewLyrics.length > 0 ? (
+                    <div className="space-y-1 min-h-[48px]">
+                      <p className="font-serif italic text-xl text-[#F5F0E6] leading-snug line-clamp-2">
+                        {activePreviewIdx >= 0
+                          ? previewLyrics[activePreviewIdx]?.text
+                          : previewLyrics[0]?.text}
+                      </p>
+                      {previewLyrics[activePreviewIdx >= 0 ? activePreviewIdx + 1 : 1] && (
+                        <p className="text-xs text-[#8A8478] line-clamp-1">
+                          {previewLyrics[activePreviewIdx >= 0 ? activePreviewIdx + 1 : 1]?.text}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#8A8478]">
+                      Tap to open full-screen synchronized lyrics for this track.
                     </p>
                   )}
                 </div>
-              ) : (
-                <p className="text-xs text-[#b3b3b3]">
-                  Tap here to view full-length synchronized live lyrics for this track
-                </p>
-              )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+
+            <div className="max-w-5xl w-full mx-auto text-center font-mono-spec text-[10px] uppercase tracking-[0.2em] text-[#5C5850]">
+              VIBE • Music for every version of you.
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ============================================================== */}
-      {/* 📱 MOBILE VIEW: SLEEK FLOATING MINI-PLAYER                     */}
+      {/* MOBILE COMPACT FLOATING MINI-PLAYER                            */}
       {/* ============================================================== */}
-      <div className="md:hidden fixed bottom-2.5 left-2.5 right-2.5 z-50 bg-[#181818]/95 backdrop-blur-xl border border-white/10 rounded-xl p-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.85)] select-none">
-        <div className="flex items-center justify-between gap-2">
+      <div className="md:hidden fixed bottom-2.5 left-2.5 right-2.5 z-50 bg-[#151411]/96 backdrop-blur-md border border-[#F5F0E6]/18 shadow-[0_14px_38px_rgba(0,0,0,0.85)] select-none overflow-hidden">
+        {/* Top razor progress indicator */}
+        <div className="h-[2px] w-full bg-[#F5F0E6]/12">
           <div
-            onClick={() => setIsMobilePreviewOpen(true)}
+            className="h-full bg-[#E85D2A] transition-all"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        <div className="p-2.5 flex items-center justify-between gap-2">
+          <div
+            onClick={() => setIsExpandedPlayerOpen(true)}
             className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer active:opacity-80"
-            title="Tap to open player preview & live lyrics"
+            title="Expand player"
           >
             <img
               src={currentSong.coverUrl}
               alt={currentSong.title}
-              className="w-11 h-11 rounded-md object-cover shrink-0 shadow-md"
+              className="w-10 h-10 object-cover border border-[#F5F0E6]/15 shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <h4 className="font-bold text-xs text-white truncate leading-tight">
+              <h4 className="font-semibold text-xs text-[#F5F0E6] truncate leading-tight">
                 {currentSong.title}
               </h4>
-              <p className="text-[11px] text-[#b3b3b3] truncate mt-0.5">
+              <p className="text-[11px] text-[#8A8478] truncate mt-0.5">
                 {currentSong.artist}
               </p>
             </div>
@@ -410,35 +478,31 @@ export const Player: React.FC = () => {
 
           <div className="flex items-center gap-0.5 shrink-0">
             <button
+              type="button"
               onClick={openLyrics}
-              className={`p-2 rounded-full active:scale-90 transition-transform ${
-                isLyricsOpen ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white'
+              className={`p-2 transition-colors ${
+                isLyricsOpen ? 'text-[#E85D2A]' : 'text-[#8A8478]'
               }`}
               title="Live Lyrics"
             >
               <Mic2 className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => toggleLike(currentSong.id)}
-              className="p-2 active:scale-90 transition-transform"
+              className="p-2"
               title={liked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
             >
               <Heart
-                className={`w-4 h-4 transition-all ${
-                  liked ? 'text-[#1ed760] fill-[#1ed760]' : 'text-[#b3b3b3]'
+                className={`w-4 h-4 ${
+                  liked ? 'text-[#E85D2A] fill-[#E85D2A]' : 'text-[#8A8478]'
                 }`}
               />
             </button>
             <button
-              onClick={prevSong}
-              className="p-1.5 text-[#b3b3b3] hover:text-white active:scale-95"
-              title="Previous"
-            >
-              <SkipBack className="w-4 h-4 fill-current" />
-            </button>
-            <button
+              type="button"
               onClick={togglePlay}
-              className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center active:scale-95 transition-transform shadow-md"
+              className="w-9 h-9 rounded-full bg-[#F5F0E6] text-[#0E0E0C] flex items-center justify-center active:scale-95 transition-transform"
               title={isPlaying ? 'Pause' : 'Play'}
             >
               {isPlaying ? (
@@ -448,102 +512,97 @@ export const Player: React.FC = () => {
               )}
             </button>
             <button
+              type="button"
               onClick={nextSong}
-              className="p-1.5 text-[#b3b3b3] hover:text-white active:scale-95"
+              className="p-1.5 text-[#A8A195] active:scale-95"
               title="Next"
             >
               <SkipForward className="w-4 h-4 fill-current" />
             </button>
           </div>
         </div>
-
-        {/* Thin Mobile Progress Bar */}
-        <div className="mt-2 flex items-center gap-2 text-[10px] text-[#a7a7a7] tabular-nums">
-          <span className="w-8 text-right">{formatTime(currentTime)}</span>
-          <div className="relative flex-1 h-1 bg-white/20 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#1ed760] rounded-full"
-              style={{ width: `${progressPct}%` }}
-            />
-            <input
-              type="range"
-              min={0}
-              max={duration || 100}
-              value={currentTime}
-              onChange={(e) => seek(Number(e.target.value))}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-            />
-          </div>
-          <span className="w-8">{formatTime(duration)}</span>
-        </div>
       </div>
 
       {/* ============================================================== */}
-      {/* 💻 DESKTOP VIEW: STREAMING PLAYBACK BAR                        */}
+      {/* DESKTOP DISCREET PERSISTENT BOTTOM PLAYER                      */}
       {/* ============================================================== */}
-      <footer className="hidden md:flex fixed bottom-0 left-0 right-0 z-50 h-[84px] bg-black border-t border-white/[0.06] px-4 items-center justify-between gap-4 select-none">
-        {/* Left: Track Artwork, Metadata & Like Button */}
+      <footer className="hidden md:flex fixed bottom-0 left-0 right-0 z-50 h-[82px] bg-[#0E0E0C]/96 backdrop-blur-md border-t border-[#F5F0E6]/12 px-6 lg:px-10 items-center justify-between gap-4 select-none">
+        {/* Left: Artwork & Metadata */}
         <div className="flex items-center gap-3.5 w-[30%] min-w-0">
-          <div className="relative group shrink-0 cursor-pointer" onClick={togglePlay}>
+          <button
+            type="button"
+            onClick={() => setIsExpandedPlayerOpen(true)}
+            className="relative group shrink-0 cursor-pointer border border-[#F5F0E6]/15 overflow-hidden"
+            title="Expand full-screen VIBE player"
+          >
             <img
               src={currentSong.coverUrl}
               alt={currentSong.title}
-              className="w-14 h-14 rounded-md object-cover shadow-lg bg-[#282828]"
+              className="w-13 h-13 object-cover group-hover:scale-105 transition-transform duration-300"
             />
-          </div>
+          </button>
 
-          <div className="min-w-0 flex-1">
-            <h4 className="font-semibold text-sm text-white truncate hover:underline leading-snug">
+          <div
+            className="min-w-0 flex-1 cursor-pointer"
+            onClick={() => setIsExpandedPlayerOpen(true)}
+          >
+            <h4 className="font-semibold text-sm text-[#F5F0E6] truncate hover:text-[#E85D2A] transition-colors leading-snug">
               {currentSong.title}
             </h4>
-            <p className="text-xs text-[#b3b3b3] truncate mt-0.5">
+            <p className="text-xs text-[#8A8478] truncate mt-0.5">
               {currentSong.artist}
-              {activeVibe ? ` • 📍 ${activeVibe.title}` : ''}
+              {activeVibe ? ` • ${activeVibe.title}` : ''}
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => toggleLike(currentSong.id)}
-            className="p-2 rounded-full hover:scale-110 active:scale-90 transition-all shrink-0 cursor-pointer"
+            className="p-2 hover:scale-110 active:scale-90 transition-transform shrink-0 cursor-pointer"
             title={liked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
           >
             <Heart
               className={`w-4 h-4 transition-colors ${
                 liked
-                  ? 'text-[#1ed760] fill-[#1ed760]'
-                  : 'text-[#b3b3b3] hover:text-white'
+                  ? 'text-[#E85D2A] fill-[#E85D2A]'
+                  : 'text-[#8A8478] hover:text-[#F5F0E6]'
               }`}
             />
           </button>
         </div>
 
-        {/* Center: Playback Controls & Progress Bar */}
-        <div className="flex flex-col items-center justify-center gap-1.5 w-[40%] max-w-[620px]">
+        {/* Center: Playback Controls & Editorial Progress Bar */}
+        <div className="flex flex-col items-center justify-center gap-1.5 w-[40%] max-w-[600px]">
           <div className="flex items-center gap-5">
             <button
+              type="button"
               onClick={toggleShuffle}
               className={`relative p-1 transition-colors cursor-pointer ${
-                isShuffle ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white'
+                isShuffle ? 'text-[#E85D2A]' : 'text-[#8A8478] hover:text-[#F5F0E6]'
               }`}
               title="Enable shuffle"
             >
-              <Shuffle className="w-4 h-4" />
+              <Shuffle className="w-3.5 h-3.5" />
               {isShuffle && (
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#1ed760]" />
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#E85D2A]" />
               )}
             </button>
 
             <button
+              type="button"
               onClick={prevSong}
-              className="text-[#b3b3b3] hover:text-white transition-colors cursor-pointer"
+              className="text-[#A8A195] hover:text-[#F5F0E6] transition-colors cursor-pointer"
               title="Previous"
             >
               <SkipBack className="w-4 h-4 fill-current" />
             </button>
 
-            <button
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
               onClick={togglePlay}
-              className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-md cursor-pointer"
+              className="w-9 h-9 rounded-full bg-[#F5F0E6] hover:bg-[#E85D2A] text-[#0E0E0C] flex items-center justify-center transition-colors cursor-pointer"
               title={isPlaying ? 'Pause' : 'Play'}
             >
               {isPlaying ? (
@@ -551,60 +610,61 @@ export const Player: React.FC = () => {
               ) : (
                 <Play className="w-4 h-4 fill-current ml-0.5" />
               )}
-            </button>
+            </motion.button>
 
             <button
+              type="button"
               onClick={nextSong}
-              className="text-[#b3b3b3] hover:text-white transition-colors cursor-pointer"
+              className="text-[#A8A195] hover:text-[#F5F0E6] transition-colors cursor-pointer"
               title="Next"
             >
               <SkipForward className="w-4 h-4 fill-current" />
             </button>
 
             <button
+              type="button"
               onClick={toggleRepeat}
               className={`relative p-1 transition-colors cursor-pointer ${
-                isRepeat !== 'off' ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white'
+                isRepeat !== 'off' ? 'text-[#E85D2A]' : 'text-[#8A8478] hover:text-[#F5F0E6]'
               }`}
               title={`Repeat (${isRepeat})`}
             >
-              <Repeat className="w-4 h-4" />
+              <Repeat className="w-3.5 h-3.5" />
               {isRepeat !== 'off' && (
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#1ed760]" />
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#E85D2A]" />
               )}
               {isRepeat === 'one' && (
-                <span className="absolute -top-1 -right-1 text-[9px] font-bold text-[#1ed760]">
-                  1
-                </span>
+                <span className="absolute -top-1 -right-1 text-[9px] font-bold text-[#E85D2A]">1</span>
               )}
             </button>
 
             <button
+              type="button"
               onClick={toggleAutoplay}
               className={`relative p-1 transition-colors cursor-pointer ${
-                isAutoplay ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white'
+                isAutoplay ? 'text-[#E85D2A]' : 'text-[#8A8478] hover:text-[#F5F0E6]'
               }`}
               title={
                 isAutoplay
                   ? `Smart Autoplay ON${autoplayReason ? ` (${autoplayReason})` : ''}`
-                  : 'Smart Autoplay OFF (click to auto-play tracks matching your listening activity)'
+                  : 'Smart Autoplay OFF'
               }
             >
-              <InfinityIcon className="w-4 h-4" />
+              <InfinityIcon className="w-3.5 h-3.5" />
               {isAutoplay && (
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#1ed760]" />
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#E85D2A]" />
               )}
             </button>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full text-[11px] text-[#a7a7a7] tabular-nums">
+          <div className="flex items-center gap-2.5 w-full font-mono-spec text-[10px] text-[#8A8478] tabular-nums">
             <span className="w-9 text-right">{formatTime(currentTime)}</span>
-            <div className="relative flex-1 h-1 bg-white/20 rounded-full group cursor-pointer flex items-center">
+            <div className="relative flex-1 h-[3px] bg-[#F5F0E6]/15 group cursor-pointer flex items-center">
               <div
-                className="h-full bg-white group-hover:bg-[#1ed760] rounded-full transition-colors relative"
+                className="h-full bg-[#F5F0E6] group-hover:bg-[#E85D2A] transition-colors relative"
                 style={{ width: `${progressPct}%` }}
               >
-                <span className="w-3 h-3 rounded-full bg-white shadow-md absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E85D2A] absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
               </div>
               <input
                 type="range"
@@ -619,82 +679,92 @@ export const Player: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: Lyrics, EQ, Sleep, Queue, Relive & Volume */}
-        <div className="flex items-center justify-end gap-2.5 w-[30%]">
+        {/* Right: Expand, Lyrics, Relive, EQ, Sleep, Queue & Volume */}
+        <div className="flex items-center justify-end gap-2 w-[30%]">
           <button
+            type="button"
             onClick={() => openReliveModal(activeVibe || undefined)}
-            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] text-[#1ed760] text-[11px] font-semibold transition-all cursor-pointer"
+            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 border border-[#F5F0E6]/15 hover:border-[#E85D2A] text-[#C8C0B2] hover:text-[#E85D2A] font-mono-spec text-[10px] uppercase tracking-wider transition-colors cursor-pointer"
             title="Relive Memory"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3 h-3" />
             <span>Relive</span>
           </button>
 
           <button
+            type="button"
             onClick={toggleLyrics}
-            className={`relative p-1.5 transition-colors cursor-pointer ${
-              isLyricsOpen ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white'
+            className={`p-1.5 transition-colors cursor-pointer ${
+              isLyricsOpen ? 'text-[#E85D2A]' : 'text-[#8A8478] hover:text-[#F5F0E6]'
             }`}
             title="Live Lyrics"
           >
             <Mic2 className="w-4 h-4" />
-            {isLyricsOpen && (
-              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#1ed760]" />
-            )}
           </button>
 
           <button
+            type="button"
             onClick={toggleEqualizer}
-            className="p-1.5 text-[#b3b3b3] hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 text-[#8A8478] hover:text-[#F5F0E6] transition-colors cursor-pointer"
             title="Audio Equalizer"
           >
             <Sliders className="w-4 h-4" />
           </button>
 
           <button
+            type="button"
             onClick={() => setIsSleepOpen(true)}
             className={`relative p-1.5 transition-colors cursor-pointer ${
               remainingSleepSeconds !== null
-                ? 'text-[#1ed760]'
-                : 'text-[#b3b3b3] hover:text-white'
+                ? 'text-[#E85D2A]'
+                : 'text-[#8A8478] hover:text-[#F5F0E6]'
             }`}
             title="Sleep Timer"
           >
             <Moon className="w-4 h-4" />
             {remainingSleepSeconds !== null && (
-              <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-[#1ed760]" />
+              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#E85D2A]" />
             )}
           </button>
 
           <button
+            type="button"
             onClick={() => setIsQueueOpen(!isQueueOpen)}
             className={`p-1.5 transition-colors cursor-pointer ${
-              isQueueOpen ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white'
+              isQueueOpen ? 'text-[#E85D2A]' : 'text-[#8A8478] hover:text-[#F5F0E6]'
             }`}
             title="Queue"
           >
             <ListMusic className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-2 pl-1">
+          <button
+            type="button"
+            onClick={() => setIsExpandedPlayerOpen(true)}
+            className="p-1.5 text-[#8A8478] hover:text-[#E85D2A] transition-colors cursor-pointer"
+            title="Full-Screen Player"
+          >
+            <Maximize2 className="w-4 h-4" />
+          </button>
+
+          <div className="hidden lg:flex items-center gap-2 pl-2 border-l border-[#F5F0E6]/10">
             <button
+              type="button"
               onClick={handleMute}
-              className="text-[#b3b3b3] hover:text-white transition-colors cursor-pointer"
+              className="text-[#8A8478] hover:text-[#F5F0E6] transition-colors cursor-pointer"
               title={isMuted || volume === 0 ? 'Unmute' : 'Mute'}
             >
               {isMuted || volume === 0 ? (
-                <VolumeX className="w-4 h-4 text-[#b3b3b3]" />
+                <VolumeX className="w-4 h-4" />
               ) : (
                 <Volume2 className="w-4 h-4" />
               )}
             </button>
-            <div className="relative w-24 h-1 bg-white/20 rounded-full group cursor-pointer flex items-center">
+            <div className="relative w-20 h-[3px] bg-[#F5F0E6]/15 group cursor-pointer flex items-center">
               <div
-                className="h-full bg-white group-hover:bg-[#1ed760] rounded-full transition-colors relative"
+                className="h-full bg-[#F5F0E6] group-hover:bg-[#E85D2A] transition-colors"
                 style={{ width: `${volPct}%` }}
-              >
-                <span className="w-3 h-3 rounded-full bg-white shadow-md absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-              </div>
+              />
               <input
                 type="range"
                 min={0}

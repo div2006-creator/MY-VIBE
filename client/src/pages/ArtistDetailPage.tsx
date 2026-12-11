@@ -46,8 +46,8 @@ export const ArtistDetailPage: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
-        <Disc className="w-10 h-10 text-[#1ed760] animate-spin" />
-        <p className="text-sm font-medium text-[#b3b3b3]">Loading Artist...</p>
+        <Disc className="w-10 h-10 text-[#E85D2A] animate-spin" />
+        <p className="text-sm font-medium text-[#A8A195]">Loading Artist...</p>
       </div>
     );
   }
@@ -56,8 +56,8 @@ export const ArtistDetailPage: React.FC = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center">
         <h2 className="text-2xl font-bold text-white mb-2">Artist Not Found</h2>
-        <p className="text-[#b3b3b3] text-sm mb-6">This artist could not be found.</p>
-        <Link to="/artists" className="px-6 py-2.5 rounded-full bg-[#1ed760] text-black font-bold text-sm">
+        <p className="text-[#A8A195] text-sm mb-6">This artist could not be found.</p>
+        <Link to="/artists" className="px-6 py-2.5 rounded-full bg-[#E85D2A] text-black font-bold text-sm">
           Browse Artists
         </Link>
       </div>
@@ -76,9 +76,9 @@ export const ArtistDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-full bg-[#121212] text-white pb-28 lg:pb-12">
+    <div className="min-h-full bg-[#0E0E0C] text-white pb-28 lg:pb-12">
       {/* Hero Banner Header */}
-      <div className="relative w-full h-[340px] md:h-[380px] overflow-hidden bg-[#181818]">
+      <div className="relative w-full h-[340px] md:h-[380px] overflow-hidden bg-[#151411]">
         <img
           src={getArtistAvatar(artist.name, artist.avatarUrl, artist.songs[0]?.coverUrl)}
           alt=""
@@ -86,7 +86,7 @@ export const ArtistDetailPage: React.FC = () => {
           onError={(e) => handleArtistImgError(e, artist.songs[0]?.coverUrl)}
           className="w-full h-full object-cover filter brightness-[0.42] scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-[#121212]/45 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E0C] via-[#0E0E0C]/45 to-transparent" />
 
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
           <div className="flex items-center gap-5">
@@ -95,19 +95,19 @@ export const ArtistDetailPage: React.FC = () => {
               alt=""
               aria-label={artist.name}
               onError={(e) => handleArtistImgError(e, artist.songs[0]?.coverUrl)}
-              className="w-24 h-24 md:w-36 md:h-36 rounded-full object-cover shadow-2xl bg-[#282828]"
+              className="w-24 h-24 md:w-36 md:h-36 rounded-full object-cover shadow-2xl bg-[#1D1B17]"
             />
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="flex items-center gap-1 text-xs font-bold text-[#4cb3ff]">
                   <BadgeCheck className="w-4 h-4 fill-[#4cb3ff] text-black" /> Verified Artist
                 </span>
-                <span className="text-xs text-[#b3b3b3]">• {artist.genre}</span>
+                <span className="text-xs text-[#A8A195]">• {artist.genre}</span>
               </div>
               <h1 className="text-3xl md:text-6xl font-black text-white tracking-tight">
                 {artist.name}
               </h1>
-              <p className="text-xs md:text-sm text-[#b3b3b3] font-medium mt-1.5">
+              <p className="text-xs md:text-sm text-[#A8A195] font-medium mt-1.5">
                 {artist.monthlyListeners.toLocaleString()} monthly listeners
               </p>
             </div>
@@ -116,7 +116,7 @@ export const ArtistDetailPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={handlePlayArtist}
-              className="w-14 h-14 rounded-full bg-[#1ed760] hover:bg-[#3be477] text-black flex items-center justify-center shadow-xl hover:scale-105 transition-all cursor-pointer"
+              className="w-14 h-14 rounded-full bg-[#E85D2A] hover:bg-[#F26E3E] text-black flex items-center justify-center shadow-xl hover:scale-105 transition-all cursor-pointer"
               title={isArtistPlaying ? 'Pause' : 'Play'}
             >
               {isArtistPlaying ? (
@@ -130,7 +130,7 @@ export const ArtistDetailPage: React.FC = () => {
               onClick={() => setIsFollowing(!isFollowing)}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                 isFollowing
-                  ? 'border-[#1ed760] text-[#1ed760]'
+                  ? 'border-[#E85D2A] text-[#E85D2A]'
                   : 'border-white/30 hover:border-white text-white'
               }`}
             >
@@ -155,10 +155,10 @@ export const ArtistDetailPage: React.FC = () => {
         <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-extrabold text-white">Popular</h2>
-            <span className="text-xs text-[#b3b3b3]">{artist.songs.length} tracks</span>
+            <span className="text-xs text-[#A8A195]">{artist.songs.length} tracks</span>
           </div>
 
-          <div className="grid grid-cols-12 gap-4 px-4 py-2 border-b border-white/10 text-xs font-semibold text-[#b3b3b3] uppercase tracking-wider">
+          <div className="grid grid-cols-12 gap-4 px-4 py-2 border-b border-white/10 text-xs font-semibold text-[#A8A195] uppercase tracking-wider">
             <div className="col-span-1 text-center">#</div>
             <div className="col-span-8 sm:col-span-6">Title</div>
             <div className="hidden sm:block sm:col-span-3">Album</div>
@@ -187,13 +187,13 @@ export const ArtistDetailPage: React.FC = () => {
                       if (isCurrent) togglePlay();
                       else playSong(song, undefined, artist.songs);
                     }}
-                    className="col-span-1 flex items-center justify-center text-sm text-[#b3b3b3] tabular-nums"
+                    className="col-span-1 flex items-center justify-center text-sm text-[#A8A195] tabular-nums"
                   >
                     {isSongPlaying ? (
-                      <Music className="w-4 h-4 text-[#1ed760] animate-bounce" />
+                      <Music className="w-4 h-4 text-[#E85D2A] animate-bounce" />
                     ) : (
                       <>
-                        <span className={`group-hover:hidden ${isCurrent ? 'text-[#1ed760] font-bold' : ''}`}>
+                        <span className={`group-hover:hidden ${isCurrent ? 'text-[#E85D2A] font-bold' : ''}`}>
                           {index + 1}
                         </span>
                         <Play className="w-3.5 h-3.5 fill-white text-white hidden group-hover:block ml-0.5" />
@@ -202,17 +202,17 @@ export const ArtistDetailPage: React.FC = () => {
                   </div>
 
                   <div className="col-span-8 sm:col-span-6 flex items-center gap-3 min-w-0">
-                    <img src={song.coverUrl} alt={song.title} onError={handleTrackImgError} className="w-10 h-10 rounded object-cover shrink-0 bg-[#282828]" />
+                    <img src={song.coverUrl} alt={song.title} onError={handleTrackImgError} className="w-10 h-10 rounded object-cover shrink-0 bg-[#1D1B17]" />
                     <div className="min-w-0 flex-1">
-                      <h4 className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#1ed760]' : 'text-white'}`}>
+                      <h4 className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#E85D2A]' : 'text-white'}`}>
                         {song.title}
                       </h4>
-                      <p className="text-xs text-[#b3b3b3] truncate">{artist.name}</p>
+                      <p className="text-xs text-[#A8A195] truncate">{artist.name}</p>
                     </div>
                   </div>
 
                   <div className="hidden sm:block sm:col-span-3 min-w-0">
-                    <p className="text-xs text-[#b3b3b3] truncate">{song.album || 'Single'}</p>
+                    <p className="text-xs text-[#A8A195] truncate">{song.album || 'Single'}</p>
                   </div>
 
                   <div className="col-span-3 sm:col-span-2 flex items-center justify-end gap-3 pr-2">
@@ -222,13 +222,13 @@ export const ArtistDetailPage: React.FC = () => {
                         toggleLike(song.id);
                       }}
                       className={`p-1.5 rounded-full transition-colors ${
-                        liked ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white opacity-0 group-hover:opacity-100'
+                        liked ? 'text-[#E85D2A]' : 'text-[#A8A195] hover:text-white opacity-0 group-hover:opacity-100'
                       }`}
                     >
-                      <Heart className={`w-4 h-4 ${liked ? 'fill-[#1ed760]' : ''}`} />
+                      <Heart className={`w-4 h-4 ${liked ? 'fill-[#E85D2A]' : ''}`} />
                     </button>
 
-                    <span className="text-xs text-[#b3b3b3] tabular-nums">
+                    <span className="text-xs text-[#A8A195] tabular-nums">
                       {Math.floor(song.durationSec / 60)}:{(song.durationSec % 60).toString().padStart(2, '0')}
                     </span>
                   </div>
@@ -246,7 +246,7 @@ export const ArtistDetailPage: React.FC = () => {
                 <Link
                   key={album.id}
                   to={`/album/${album.id}`}
-                  className="group bg-[#181818] hover:bg-[#282828] p-3.5 rounded-lg transition-all flex flex-col"
+                  className="group bg-[#151411] hover:bg-[#1D1B17] p-3.5 rounded-lg transition-all flex flex-col"
                 >
                   <div className="relative aspect-square rounded-md overflow-hidden mb-3">
                     <img
@@ -254,12 +254,12 @@ export const ArtistDetailPage: React.FC = () => {
                       alt={album.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#1ed760] text-black flex items-center justify-center shadow-xl opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
+                    <div className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#E85D2A] text-black flex items-center justify-center shadow-xl opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all">
                       <Play className="w-4 h-4 fill-black ml-0.5" />
                     </div>
                   </div>
                   <h3 className="font-bold text-sm text-white truncate">{album.title}</h3>
-                  <p className="text-xs text-[#b3b3b3] mt-0.5">
+                  <p className="text-xs text-[#A8A195] mt-0.5">
                     {album.releaseYear} • {album.songCount || 0} tracks
                   </p>
                 </Link>
@@ -268,9 +268,9 @@ export const ArtistDetailPage: React.FC = () => {
           </section>
         )}
 
-        <section className="bg-[#181818] p-6 rounded-xl border border-white/5">
+        <section className="bg-[#151411] p-6 rounded-xl border border-white/5">
           <h3 className="text-lg font-extrabold text-white mb-2">About</h3>
-          <p className="text-sm text-[#b3b3b3] leading-relaxed">{artist.bio}</p>
+          <p className="text-sm text-[#A8A195] leading-relaxed">{artist.bio}</p>
         </section>
       </div>
     </div>

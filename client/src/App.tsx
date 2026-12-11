@@ -1,13 +1,14 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { MotionConfig, motion } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AudioProvider } from './context/AudioContext';
 import { Navbar } from './components/Navbar';
-import { Sidebar } from './components/Sidebar';
 import { Player } from './components/Player';
 import { ReliveModal } from './components/ReliveModal';
 import { OnlineStatusBanner } from './components/OnlineStatusBanner';
 import { InstallPromptBanner } from './components/InstallPromptBanner';
+import { VibeWordmark } from './components/VibeWordmark';
 
 import { HomePage } from './pages/HomePage';
 import { ExplorePage } from './pages/ExplorePage';
@@ -33,17 +34,11 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center space-y-4">
-        <div className="relative">
-          <img src="/vibe-logo.png" alt="Auralis" className="w-16 h-16 rounded-full animate-pulse" />
-          <div className="absolute inset-0 rounded-full border-2 border-[#1ed760]/50 animate-ping pointer-events-none" />
-        </div>
-        <div className="text-center space-y-1">
-          <h2 className="text-sm font-bold text-[#1ed760] uppercase tracking-widest">
-            Loading Auralis...
-          </h2>
-          <p className="text-xs text-[#b3b3b3]">Preparing your music & vibes</p>
-        </div>
+      <div className="min-h-screen bg-[#0E0E0C] text-[#F5F0E6] flex flex-col items-center justify-center space-y-5 px-6">
+        <VibeWordmark size="lg" isPlaying showTagline />
+        <p className="font-mono-spec text-[11px] uppercase tracking-[0.22em] text-[#8A8478]">
+          Tuning your frequency...
+        </p>
       </div>
     );
   }
@@ -57,25 +52,24 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
 function AppContent() {
   const { user, token, isLoading } = useAuth();
+  const location = useLocation();
   const isAuthenticated = !isLoading && !!token && !!user;
 
   return (
-    <div className="min-h-screen lg:h-screen bg-black text-white flex flex-col font-sans selection:bg-[#1ed760] selection:text-black lg:overflow-hidden">
+    <div className="min-h-screen bg-[#0E0E0C] text-[#F5F0E6] flex flex-col font-sans selection:bg-[#E85D2A] selection:text-[#0E0E0C] vibe-grain">
       {isAuthenticated && <Navbar />}
 
-      <div
-        className={`flex-1 flex min-h-0 ${
-          isAuthenticated ? 'lg:gap-2 lg:px-2 lg:pb-[92px]' : ''
+      <main
+        className={`flex-1 min-w-0 bg-[#0E0E0C] ${
+          isAuthenticated ? 'pb-24 md:pb-[88px]' : ''
         }`}
       >
-        {isAuthenticated && <Sidebar />}
-
-        <main
-          className={`flex-1 min-w-0 ${
-            isAuthenticated
-              ? 'bg-[#121212] lg:rounded-lg lg:overflow-y-auto'
-              : 'bg-black overflow-y-auto'
-          }`}
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="min-h-full"
         >
           <Routes>
             <Route
@@ -103,8 +97,8 @@ function AppContent() {
               element={<Navigate to={isAuthenticated ? '/home' : '/auth'} replace />}
             />
           </Routes>
-        </main>
-      </div>
+        </motion.div>
+      </main>
 
       {isAuthenticated && <Player />}
       {isAuthenticated && <ReliveModal />}
@@ -116,13 +110,15 @@ function AppContent() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <AudioProvider>
-        <Router>
-          <AppContent />
-        </Router>
-      </AudioProvider>
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <AudioProvider>
+          <Router>
+            <AppContent />
+          </Router>
+        </AudioProvider>
+      </AuthProvider>
+    </MotionConfig>
   );
 }
 

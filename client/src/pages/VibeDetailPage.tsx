@@ -82,7 +82,7 @@ export const VibeDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-full bg-[#121212] flex items-center justify-center text-[#1ed760]">
+      <div className="min-h-full bg-[#0E0E0C] flex items-center justify-center text-[#E85D2A]">
         <Sparkles className="w-8 h-8 animate-spin" />
       </div>
     );
@@ -90,7 +90,7 @@ export const VibeDetailPage: React.FC = () => {
 
   if (!vibe) {
     return (
-      <div className="min-h-full bg-[#121212] text-white p-8 text-center">
+      <div className="min-h-full bg-[#0E0E0C] text-white p-8 text-center">
         <h2 className="text-2xl font-bold font-serif mb-4">Vibe Not Found</h2>
         <button onClick={() => navigate('/my-vibes')} className="px-4 py-2 bg-amber-500 text-black font-bold rounded-full">
           Back to My Vibes
@@ -102,7 +102,7 @@ export const VibeDetailPage: React.FC = () => {
   const vibeSongs = vibe.songs || [];
 
   return (
-    <div className="min-h-full bg-[#121212] text-white pb-28 lg:pb-12 px-4 lg:px-8 pt-6">
+    <div className="min-h-full bg-[#0E0E0C] text-white pb-28 lg:pb-12 px-4 lg:px-8 pt-6">
       <div className="max-w-5xl mx-auto space-y-10">
 
         {/* Back Navigation */}
@@ -124,7 +124,7 @@ export const VibeDetailPage: React.FC = () => {
               alt=""
               className="w-full h-full object-cover blur-3xl scale-125"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-black/50 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E0C] via-black/50 to-transparent" />
           </div>
 
           <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-8">

@@ -1,5 +1,5 @@
 /**
- * Auralis Security Shield & Anti-Inspection Engine
+ * VIBE Security Shield & Anti-Inspection Engine
  * Defends against DevTools inspection, element tampering, context menu extraction,
  * and unauthorized source viewing.
  */
@@ -9,12 +9,12 @@ let lockoutOverlay: HTMLDivElement | null = null;
 
 function createLockoutOverlay(): HTMLDivElement {
   const overlay = document.createElement('div');
-  overlay.id = 'auralis-security-shield-overlay';
+  overlay.id = 'vibe-security-shield-overlay';
   overlay.style.position = 'fixed';
   overlay.style.inset = '0';
   overlay.style.zIndex = '999999';
-  overlay.style.backgroundColor = '#000000';
-  overlay.style.color = '#ffffff';
+  overlay.style.backgroundColor = '#0E0E0C';
+  overlay.style.color = '#F5F0E6';
   overlay.style.display = 'flex';
   overlay.style.flexDirection = 'column';
   overlay.style.alignItems = 'center';
@@ -25,17 +25,17 @@ function createLockoutOverlay(): HTMLDivElement {
   overlay.style.userSelect = 'none';
 
   overlay.innerHTML = `
-    <div style="max-width: 480px; background: #121212; border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 36px 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.85);">
-      <div style="width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); border: 2px solid #ef4444; display: flex; align-items: center; justify-content: center; color: #ef4444; font-size: 30px;">
+    <div style="max-width: 480px; background: #151411; border: 1px solid rgba(245,240,230,0.18); padding: 36px 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.85);">
+      <div style="width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; background: rgba(232, 93, 42, 0.15); border: 2px solid #E85D2A; display: flex; align-items: center; justify-content: center; color: #E85D2A; font-size: 28px;">
         🛡️
       </div>
-      <h2 style="font-size: 22px; font-weight: 800; margin: 0 0 10px; color: #ffffff; letter-spacing: -0.02em;">
+      <h2 style="font-size: 22px; font-weight: 800; margin: 0 0 10px; color: #F5F0E6; letter-spacing: -0.02em;">
         Security Shield Active
       </h2>
-      <p style="font-size: 13px; color: #b3b3b3; line-height: 1.6; margin: 0 0 20px;">
-        Developer inspection tools and DOM tampering are strictly restricted on Auralis.
+      <p style="font-size: 13px; color: #A8A195; line-height: 1.6; margin: 0 0 20px;">
+        Developer inspection tools and DOM tampering are restricted on VIBE.
       </p>
-      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; font-size: 12px; color: #1ed760; font-weight: 600;">
+      <div style="background: rgba(245,240,230,0.05); border: 1px solid rgba(245,240,230,0.12); padding: 12px; font-size: 12px; color: #E85D2A; font-weight: 600;">
         Please close developer tools to continue streaming.
       </div>
     </div>

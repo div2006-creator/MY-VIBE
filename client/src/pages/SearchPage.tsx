@@ -61,14 +61,14 @@ export const SearchPage: React.FC = () => {
   }, [searchParams]);
 
   const presets = [
-    { label: 'Atif Aslam', q: 'Atif Aslam', color: 'from-emerald-700 to-emerald-950' },
-    { label: 'Arijit Singh', q: 'Arijit Singh', color: 'from-rose-700 to-rose-950' },
-    { label: 'Justin Bieber', q: 'Justin Bieber', color: 'from-indigo-600 to-indigo-950' },
-    { label: 'Bhajans & Stutis', q: 'Hanuman', color: 'from-amber-700 to-amber-950' },
-    { label: 'Shreya Ghoshal', q: 'Shreya Ghoshal', color: 'from-purple-700 to-purple-950' },
-    { label: 'Masoom Sharma', q: 'Masoom Sharma', color: 'from-teal-700 to-teal-950' },
-    { label: 'Dhanda Nyoliwala', q: 'Dhanda Nyoliwala', color: 'from-orange-700 to-orange-950' },
-    { label: 'Sidhu Moose Wala', q: 'Sidhu Moose Wala', color: 'from-zinc-700 to-zinc-900' },
+    { index: '01', label: 'Atif Aslam', q: 'Atif Aslam', tag: 'Soulful Ballads' },
+    { index: '02', label: 'Arijit Singh', q: 'Arijit Singh', tag: 'Heartbreak & Melodies' },
+    { index: '03', label: 'Justin Bieber', q: 'Justin Bieber', tag: 'Global Pop' },
+    { index: '04', label: 'Bhajans & Stutis', q: 'Hanuman', tag: 'Sacred Devotional' },
+    { index: '05', label: 'Shreya Ghoshal', q: 'Shreya Ghoshal', tag: 'Classical Acoustic' },
+    { index: '06', label: 'Masoom Sharma', q: 'Masoom Sharma', tag: 'Haryanvi Cuts' },
+    { index: '07', label: 'Dhanda Nyoliwala', q: 'Dhanda Nyoliwala', tag: 'Underground Drill' },
+    { index: '08', label: 'Sidhu Moose Wala', q: 'Sidhu Moose Wala', tag: 'Punjabi Anthems' },
   ];
 
   useEffect(() => {
@@ -128,52 +128,52 @@ export const SearchPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-full bg-[#121212] text-white pb-28 lg:pb-12 px-4 lg:px-8 pt-6 select-none">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <div className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+    <div className="min-h-full bg-[#0E0E0C] text-[#F5F0E6] px-4 sm:px-6 lg:px-10 py-10 select-none">
+      <div className="max-w-6xl mx-auto space-y-10">
+        <div className="space-y-5 border-b border-[#F5F0E6]/12 pb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
-              <h1 className="text-3xl font-extrabold text-white tracking-tight">
-                Search
-              </h1>
-              <p className="text-xs text-[#b3b3b3] mt-0.5">
-                Search local catalog tracks, artists, vibes, or stream live releases.
+              <p className="font-mono-spec text-[10px] uppercase tracking-[0.22em] text-[#E85D2A]">
+                ARCHIVE + LIVE STREAM SEARCH
               </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#F5F0E6] mt-1 tracking-tight">
+                Find a track.
+              </h1>
             </div>
 
-            <span className="self-start md:self-auto px-3 py-1 rounded-full bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/30 text-xs font-semibold flex items-center gap-1.5">
+            <span className="self-start md:self-auto px-3 py-1 border border-[#E85D2A]/40 bg-[#151411] text-[#E85D2A] font-mono-spec text-[10px] uppercase tracking-wider flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" />
-              <span>Live Search Active</span>
+              <span>Online Search Active</span>
             </span>
           </div>
 
           <div className="relative">
-            <SearchIcon className="w-5 h-5 text-[#b3b3b3] absolute left-4 top-1/2 -translate-y-1/2" />
+            <SearchIcon className="w-5 h-5 text-[#8A8478] absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               autoFocus
-              placeholder="What do you want to listen to?"
+              placeholder="Search tracks, artists, moods, or live streams..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-12 pr-6 py-3.5 rounded-full bg-[#242424] hover:bg-[#2a2a2a] border border-transparent focus:border-white text-sm text-white placeholder:text-[#b3b3b3] outline-none shadow-lg transition-all"
+              className="w-full pl-12 pr-6 py-4 bg-[#151411] border border-[#F5F0E6]/20 focus:border-[#E85D2A] text-sm text-[#F5F0E6] placeholder:text-[#5C5850] outline-none transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-2 pt-1 overflow-x-auto pb-1 scrollbar-none">
             {[
               { id: 'all', label: 'All' },
-              { id: 'songs', label: `Songs (${results.songs.length})` },
+              { id: 'songs', label: `Catalog (${results.songs.length})` },
               { id: 'artists', label: `Artists (${results.artists.length})` },
-              { id: 'extractor', label: `Live Network (${extractedTracks.length})` },
+              { id: 'extractor', label: `Live Stream (${extractedTracks.length})` },
               { id: 'vibes', label: `Vibes (${results.vibes.length})` },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 border font-mono-spec text-[11px] uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-white text-black'
-                    : 'bg-[#232323] text-white hover:bg-[#2a2a2a]'
+                    ? 'bg-[#E85D2A] border-[#E85D2A] text-[#0E0E0C] font-bold'
+                    : 'bg-[#151411] border-[#F5F0E6]/15 text-[#A8A195] hover:text-[#F5F0E6]'
                 }`}
               >
                 {tab.label}
@@ -183,59 +183,65 @@ export const SearchPage: React.FC = () => {
         </div>
 
         {!query.trim() ? (
-          <div className="space-y-4">
-            <h2 className="text-xl font-extrabold text-white">Browse all</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <div className="space-y-5">
+            <p className="font-mono-spec text-[11px] uppercase tracking-[0.2em] text-[#8A8478]">
+              SUGGESTED QUERIES
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-[#F5F0E6]/12">
               {presets.map((p) => (
                 <button
                   key={p.label}
                   onClick={() => setQuery(p.q)}
-                  className={`h-28 rounded-xl p-4 bg-gradient-to-br ${p.color} text-left flex flex-col justify-between hover:scale-[1.02] transition-transform shadow-lg cursor-pointer`}
+                  className="p-5 border-b border-r border-[#F5F0E6]/12 bg-[#151411]/50 hover:bg-[#1D1B17] text-left flex flex-col justify-between gap-4 group transition-colors cursor-pointer"
                 >
-                  <span className="font-extrabold text-base sm:text-lg text-white">
-                    {p.label}
-                  </span>
-                  <span className="text-[11px] text-white/75 font-medium">
-                    Tap to search →
-                  </span>
+                  <div className="flex items-center justify-between font-mono-spec text-[10px] text-[#8A8478]">
+                    <span className="text-[#E85D2A]">{p.index}</span>
+                    <span>{p.tag}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display font-bold text-lg text-[#F5F0E6] group-hover:text-[#E85D2A] transition-colors">
+                      {p.label}
+                    </span>
+                    <span className="text-xs text-[#8A8478] group-hover:text-[#E85D2A]">→</span>
+                  </div>
                 </button>
               ))}
             </div>
           </div>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-12">
             {(activeTab === 'all' || activeTab === 'songs') &&
               results.songs.length > 0 && (
-                <section className="space-y-3">
-                  <h3 className="text-xl font-extrabold text-white flex items-center gap-2">
-                    <Music className="w-5 h-5 text-[#1ed760]" />
-                    <span>Songs ({results.songs.length})</span>
+                <section className="space-y-4">
+                  <h3 className="font-display text-xl font-extrabold text-[#F5F0E6] flex items-center gap-2">
+                    <Music className="w-5 h-5 text-[#E85D2A]" />
+                    <span>Catalog Songs ({results.songs.length})</span>
                   </h3>
-                  <div className="space-y-1">
+                  <div className="border-t border-[#F5F0E6]/10 divide-y divide-[#F5F0E6]/10">
                     {results.songs.map((song) => {
                       const isCurrent = currentSong?.id === song.id;
                       return (
                         <div
                           key={song.id}
                           onClick={() => playSong(song, undefined, results.songs)}
-                          className="flex items-center justify-between p-2.5 rounded-md hover:bg-white/10 cursor-pointer group transition-colors"
+                          className="flex items-center justify-between py-3 px-2 hover:bg-[#151411] cursor-pointer group transition-colors"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <img
                               src={song.coverUrl}
                               alt=""
                               onError={handleTrackImgError}
-                              className="w-11 h-11 rounded object-cover shrink-0 bg-[#282828]"
+                              className="w-11 h-11 object-cover border border-[#F5F0E6]/15 shrink-0"
                             />
                             <div className="min-w-0">
                               <p
                                 className={`font-semibold text-sm truncate ${
-                                  isCurrent ? 'text-[#1ed760]' : 'text-white'
+                                  isCurrent ? 'text-[#E85D2A]' : 'text-[#F5F0E6] group-hover:text-[#E85D2A]'
                                 }`}
                               >
                                 {song.title}
                               </p>
-                              <p className="text-xs text-[#b3b3b3] truncate">
+                              <p className="text-xs text-[#8A8478] truncate">
                                 {song.artist}
                               </p>
                             </div>
@@ -246,9 +252,9 @@ export const SearchPage: React.FC = () => {
                               e.stopPropagation();
                               playSong(song, undefined, results.songs);
                             }}
-                            className="w-9 h-9 rounded-full bg-[#1ed760] text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-3 cursor-pointer"
+                            className="w-9 h-9 rounded-full bg-[#F5F0E6] hover:bg-[#E85D2A] text-[#0E0E0C] flex items-center justify-center shrink-0 ml-3 cursor-pointer transition-colors"
                           >
-                            <Play className="w-4 h-4 fill-black ml-0.5" />
+                            <Play className="w-4 h-4 fill-current ml-0.5" />
                           </button>
                         </div>
                       );
@@ -259,9 +265,9 @@ export const SearchPage: React.FC = () => {
 
             {(activeTab === 'all' || activeTab === 'artists') &&
               results.artists.length > 0 && (
-                <section className="space-y-3">
-                  <h3 className="text-xl font-extrabold text-white flex items-center gap-2">
-                    <User className="w-5 h-5 text-[#1ed760]" />
+                <section className="space-y-4">
+                  <h3 className="font-display text-xl font-extrabold text-[#F5F0E6] flex items-center gap-2">
+                    <User className="w-5 h-5 text-[#E85D2A]" />
                     <span>Artists ({results.artists.length})</span>
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -269,19 +275,19 @@ export const SearchPage: React.FC = () => {
                       <div
                         key={art.id}
                         onClick={() => navigate(`/artist/${art.id}`)}
-                        className="bg-[#181818] hover:bg-[#282828] p-4 rounded-lg text-center cursor-pointer transition-all"
+                        className="bg-[#151411] border border-[#F5F0E6]/12 hover:border-[#E85D2A] p-4 text-center cursor-pointer transition-colors"
                       >
                         <img
                           src={getArtistAvatar(art.name, art.avatarUrl, art.songs?.[0]?.coverUrl)}
                           alt=""
                           aria-label={art.name}
                           onError={(e) => handleArtistImgError(e, art.songs?.[0]?.coverUrl)}
-                          className="w-24 h-24 rounded-full mx-auto object-cover mb-3 shadow-lg bg-[#282828]"
+                          className="w-24 h-24 mx-auto object-cover mb-3 border border-[#F5F0E6]/15"
                         />
-                        <h4 className="font-bold text-sm text-white truncate">
+                        <h4 className="font-bold text-sm text-[#F5F0E6] truncate">
                           {art.name}
                         </h4>
-                        <p className="text-xs text-[#b3b3b3] truncate mt-0.5">
+                        <p className="font-mono-spec text-[10px] uppercase tracking-wider text-[#8A8478] mt-1">
                           Artist
                         </p>
                       </div>
@@ -293,19 +299,19 @@ export const SearchPage: React.FC = () => {
             {(activeTab === 'all' || activeTab === 'extractor') && (
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-extrabold text-white flex items-center gap-2">
-                    <Globe className="w-5 h-5 text-[#1ed760]" />
-                    <span>Live Network Releases ({extractedTracks.length})</span>
+                  <h3 className="font-display text-xl font-extrabold text-[#F5F0E6] flex items-center gap-2">
+                    <Globe className="w-5 h-5 text-[#E85D2A]" />
+                    <span>Live Stream Releases ({extractedTracks.length})</span>
                   </h3>
                   {isExtracting && (
-                    <span className="text-xs text-[#1ed760] animate-pulse font-medium">
+                    <span className="font-mono-spec text-[11px] uppercase tracking-wider text-[#E85D2A] animate-pulse">
                       Searching live catalog...
                     </span>
                   )}
                 </div>
 
                 {extractedTracks.length === 0 && !isExtracting ? (
-                  <p className="text-xs text-[#b3b3b3]">
+                  <p className="text-xs text-[#8A8478]">
                     No external tracks found for "{query}".
                   </p>
                 ) : (
@@ -318,10 +324,10 @@ export const SearchPage: React.FC = () => {
                       return (
                         <div
                           key={track.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-[#181818] hover:bg-[#282828] transition-all group"
+                          className="flex items-center justify-between p-3 border border-[#F5F0E6]/12 bg-[#151411] hover:border-[#F5F0E6]/35 transition-colors group"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <div className="relative w-12 h-12 rounded overflow-hidden shrink-0">
+                            <div className="relative w-12 h-12 border border-[#F5F0E6]/15 overflow-hidden shrink-0">
                               <img
                                 src={track.coverUrl}
                                 alt=""
@@ -340,7 +346,7 @@ export const SearchPage: React.FC = () => {
                                     genre: track.genre,
                                   })
                                 }
-                                className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white"
+                                className="absolute inset-0 bg-[#0E0E0C]/65 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-[#F5F0E6]"
                               >
                                 {isCurrent && isPlaying ? (
                                   <Pause className="w-5 h-5" />
@@ -353,15 +359,15 @@ export const SearchPage: React.FC = () => {
                             <div className="min-w-0 flex-1">
                               <h4
                                 className={`font-bold text-sm truncate ${
-                                  isCurrent ? 'text-[#1ed760]' : 'text-white'
+                                  isCurrent ? 'text-[#E85D2A]' : 'text-[#F5F0E6]'
                                 }`}
                               >
                                 {track.title}
                               </h4>
-                              <p className="text-xs text-[#b3b3b3] truncate">
+                              <p className="text-xs text-[#A8A195] truncate">
                                 {track.artist}
                               </p>
-                              <span className="text-[11px] text-[#727272]">
+                              <span className="font-mono-spec text-[10px] text-[#8A8478]">
                                 {track.genre} • {track.releaseYear}
                               </span>
                             </div>
@@ -371,10 +377,10 @@ export const SearchPage: React.FC = () => {
                             <button
                               disabled={isImported || importingId === track.id}
                               onClick={() => handleImportTrack(track)}
-                              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                              className={`px-3.5 py-1.5 font-mono-spec text-[11px] uppercase tracking-wider font-bold transition-colors flex items-center gap-1 cursor-pointer ${
                                 isImported
-                                  ? 'bg-[#282828] text-[#1ed760] cursor-default'
-                                  : 'bg-[#1ed760] hover:bg-[#3be477] text-black'
+                                  ? 'border border-[#E85D2A]/40 text-[#E85D2A] cursor-default'
+                                  : 'bg-[#E85D2A] hover:bg-[#F5F0E6] text-[#0E0E0C]'
                               }`}
                             >
                               {isImported ? (
@@ -402,9 +408,9 @@ export const SearchPage: React.FC = () => {
 
             {(activeTab === 'all' || activeTab === 'vibes') &&
               results.vibes.length > 0 && (
-                <section className="space-y-3">
-                  <h3 className="text-xl font-extrabold text-white flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-[#1ed760]" />
+                <section className="space-y-4">
+                  <h3 className="font-display text-xl font-extrabold text-[#F5F0E6] flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-[#E85D2A]" />
                     <span>Vibes ({results.vibes.length})</span>
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -412,23 +418,23 @@ export const SearchPage: React.FC = () => {
                       <div
                         key={vibe.id}
                         onClick={() => navigate(`/vibe/${vibe.id}`)}
-                        className="bg-[#181818] hover:bg-[#282828] p-4 rounded-lg group cursor-pointer transition-all"
+                        className="bg-[#151411] border border-[#F5F0E6]/12 hover:border-[#E85D2A] p-4 group cursor-pointer transition-colors"
                       >
-                        <div className="h-36 rounded-md overflow-hidden mb-3 relative">
+                        <div className="h-36 overflow-hidden mb-3 relative border border-[#F5F0E6]/10">
                           <img
                             src={vibe.coverUrl}
                             alt=""
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                           />
-                          <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] bg-black/70 text-[#1ed760] font-bold">
+                          <span className="absolute top-2 right-2 px-2 py-0.5 font-mono-spec text-[10px] uppercase bg-[#0E0E0C]/85 text-[#E85D2A] border border-[#E85D2A]/40 font-bold">
                             {vibe.mood}
                           </span>
                         </div>
-                        <h4 className="font-bold text-base text-white truncate">
+                        <h4 className="font-bold text-base text-[#F5F0E6] truncate">
                           {vibe.title}
                         </h4>
-                        <p className="text-xs text-[#b3b3b3] flex items-center gap-1 mt-1">
-                          <MapPin className="w-3 h-3 text-[#1ed760]" />{' '}
+                        <p className="text-xs text-[#8A8478] flex items-center gap-1 mt-1">
+                          <MapPin className="w-3 h-3 text-[#E85D2A]" />{' '}
                           {vibe.location} • {vibe.date}
                         </p>
                       </div>

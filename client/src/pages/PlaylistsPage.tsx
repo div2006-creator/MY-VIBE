@@ -225,23 +225,23 @@ export const PlaylistsPage: React.FC = () => {
     <div className="min-h-full pb-28 lg:pb-12 max-w-7xl mx-auto px-4 md:px-8 pt-6 space-y-8 select-none">
 
       {/* Page Title */}
-      <div className="bg-gradient-to-r from-[#1ed760]/20 via-[#181818] to-[#181818] p-6 md:p-8 rounded-2xl border border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#E85D2A]/20 via-[#151411] to-[#151411] p-6 md:p-8 rounded-2xl border border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <ListMusic className="w-5 h-5 text-[#1ed760]" />
-            <span className="text-xs uppercase tracking-widest text-[#1ed760] font-bold">
+            <ListMusic className="w-5 h-5 text-[#E85D2A]" />
+            <span className="text-xs uppercase tracking-widest text-[#E85D2A] font-bold">
               {user ? `${user.name}'s Library` : 'Curated Sound Mixes'}
             </span>
           </div>
           <h1 className="text-3xl font-extrabold text-white">Your Playlists & Mixes</h1>
-          <p className="text-xs md:text-sm text-[#b3b3b3] mt-1">
+          <p className="text-xs md:text-sm text-[#A8A195] mt-1">
             Build custom playlists, browse your memory mixes, or listen to curated sound collections.
           </p>
         </div>
 
         <button
           onClick={() => setIsCreateOpen(true)}
-          className="flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm bg-[#1ed760] hover:bg-[#3be477] text-black shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+          className="flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm bg-[#E85D2A] hover:bg-[#F26E3E] text-black shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
         >
           <Plus className="w-5 h-5" />
           <span>New Playlist</span>
@@ -251,35 +251,35 @@ export const PlaylistsPage: React.FC = () => {
       {/* Create Playlist Modal */}
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-fade-in">
-          <div className="relative w-full max-w-lg bg-[#181818] rounded-2xl p-6 border border-white/10 shadow-2xl">
+          <div className="relative w-full max-w-lg bg-[#151411] rounded-2xl p-6 border border-white/10 shadow-2xl">
             <h3 className="text-xl font-bold text-white mb-4">Create New Playlist</h3>
             <form onSubmit={handleCreatePlaylist} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#b3b3b3] mb-1">Playlist Title</label>
+                <label className="block text-xs font-semibold text-[#A8A195] mb-1">Playlist Title</label>
                 <input
                   type="text"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Midnight Coding Energy"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-[#1ed760]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-[#E85D2A]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#b3b3b3] mb-1">Description (Optional)</label>
+                <label className="block text-xs font-semibold text-[#A8A195] mb-1">Description (Optional)</label>
                 <textarea
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="What is the story or mood of this mix?"
                   rows={2}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-[#1ed760]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-[#E85D2A]"
                 />
               </div>
 
               {allSongs.length > 0 && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#b3b3b3] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#A8A195] mb-1.5">
                     Select Starting Songs ({selectedSongIds.length} chosen)
                   </label>
                   <div className="max-h-44 overflow-y-auto space-y-1.5 p-2 rounded-xl bg-black/40 border border-white/5">
@@ -295,13 +295,13 @@ export const PlaylistsPage: React.FC = () => {
                               setSelectedSongIds([...selectedSongIds, s.id]);
                             }
                           }}
-                          className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${selected ? 'bg-[#1ed760]/20 text-[#1ed760]' : 'hover:bg-white/5 text-white'
+                          className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${selected ? 'bg-[#E85D2A]/20 text-[#E85D2A]' : 'hover:bg-white/5 text-white'
                             }`}
                         >
                           <img src={s.coverUrl} alt="" className="w-8 h-8 rounded object-cover" />
                           <div className="min-w-0 flex-1 text-left">
                             <p className="text-xs font-semibold truncate">{s.title}</p>
-                            <p className="text-[11px] text-[#b3b3b3] truncate">{s.artist}</p>
+                            <p className="text-[11px] text-[#A8A195] truncate">{s.artist}</p>
                           </div>
                         </div>
                       );
@@ -314,13 +314,13 @@ export const PlaylistsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
-                  className="px-4 py-2 rounded-full text-xs font-semibold text-[#b3b3b3] hover:text-white"
+                  className="px-4 py-2 rounded-full text-xs font-semibold text-[#A8A195] hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#1ed760] text-black hover:bg-[#3be477] transition-all cursor-pointer"
+                  className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#E85D2A] text-black hover:bg-[#F26E3E] transition-all cursor-pointer"
                 >
                   Save Playlist
                 </button>
@@ -334,9 +334,9 @@ export const PlaylistsPage: React.FC = () => {
       {userPlaylists.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#1ed760]" />
+            <Sparkles className="w-5 h-5 text-[#E85D2A]" />
             <h2 className="text-xl font-bold text-white tracking-tight">Your Personal Playlists</h2>
-            <span className="text-xs font-semibold text-[#b3b3b3]">({userPlaylists.length})</span>
+            <span className="text-xs font-semibold text-[#A8A195]">({userPlaylists.length})</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -347,10 +347,10 @@ export const PlaylistsPage: React.FC = () => {
               return (
                 <div
                   key={playlist.id}
-                  className="group bg-[#181818] hover:bg-[#282828] rounded-xl p-5 border border-white/5 hover:border-white/10 hover:scale-[1.01] transition-all flex flex-col justify-between shadow-lg"
+                  className="group bg-[#151411] hover:bg-[#1D1B17] rounded-xl p-5 border border-white/5 hover:border-white/10 hover:scale-[1.01] transition-all flex flex-col justify-between shadow-lg"
                 >
                   <div>
-                    <div className="relative aspect-video rounded-lg overflow-hidden mb-4 bg-[#282828]">
+                    <div className="relative aspect-video rounded-lg overflow-hidden mb-4 bg-[#1D1B17]">
                       <img
                         src={playlist.coverUrl}
                         alt={playlist.title}
@@ -363,7 +363,7 @@ export const PlaylistsPage: React.FC = () => {
                             else if (playlist.songs.length > 0)
                               playSong(playlist.songs[0], undefined, playlist.songs);
                           }}
-                          className="w-14 h-14 rounded-full bg-[#1ed760] text-black flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-transform font-bold cursor-pointer"
+                          className="w-14 h-14 rounded-full bg-[#E85D2A] text-black flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-transform font-bold cursor-pointer"
                         >
                           {isPlaylistPlaying ? (
                             <Pause className="w-6 h-6 fill-current" />
@@ -374,19 +374,19 @@ export const PlaylistsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <h3 className="text-base font-bold text-white mb-1 group-hover:text-[#1ed760] transition-colors truncate">
+                    <h3 className="text-base font-bold text-white mb-1 group-hover:text-[#E85D2A] transition-colors truncate">
                       {playlist.title}
                     </h3>
-                    <p className="text-xs text-[#b3b3b3] leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[#A8A195] leading-relaxed line-clamp-2">
                       {playlist.description}
                     </p>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs text-[#b3b3b3]">
+                  <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs text-[#A8A195]">
                     <span>{playlist.songCount || playlist.songs.length} Tracks</span>
                     <button
                       onClick={() => deletePlaylist(playlist.id)}
-                      className="p-1.5 rounded-full text-[#b3b3b3] hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-full text-[#A8A195] hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       title="Delete Playlist"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -414,10 +414,10 @@ export const PlaylistsPage: React.FC = () => {
             return (
               <div
                 key={playlist.id}
-                className="group bg-[#181818] hover:bg-[#282828] rounded-xl p-5 border border-white/5 hover:border-white/10 hover:scale-[1.01] transition-all flex flex-col justify-between shadow-lg"
+                className="group bg-[#151411] hover:bg-[#1D1B17] rounded-xl p-5 border border-white/5 hover:border-white/10 hover:scale-[1.01] transition-all flex flex-col justify-between shadow-lg"
               >
                 <div>
-                  <div className="relative aspect-video rounded-lg overflow-hidden mb-4 bg-[#282828]">
+                  <div className="relative aspect-video rounded-lg overflow-hidden mb-4 bg-[#1D1B17]">
                     <img
                       src={playlist.coverUrl}
                       alt={playlist.title}
@@ -430,7 +430,7 @@ export const PlaylistsPage: React.FC = () => {
                           else if (playlist.songs.length > 0)
                             playSong(playlist.songs[0], undefined, playlist.songs);
                         }}
-                        className="w-14 h-14 rounded-full bg-[#1ed760] text-black flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-transform font-bold cursor-pointer"
+                        className="w-14 h-14 rounded-full bg-[#E85D2A] text-black flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-transform font-bold cursor-pointer"
                       >
                         {isPlaylistPlaying ? (
                           <Pause className="w-6 h-6 fill-current" />
@@ -441,15 +441,15 @@ export const PlaylistsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <h3 className="text-base font-bold text-white mb-1 group-hover:text-[#1ed760] transition-colors truncate">
+                  <h3 className="text-base font-bold text-white mb-1 group-hover:text-[#E85D2A] transition-colors truncate">
                     {playlist.title}
                   </h3>
-                  <p className="text-xs text-[#b3b3b3] leading-relaxed line-clamp-2">
+                  <p className="text-xs text-[#A8A195] leading-relaxed line-clamp-2">
                     {playlist.description}
                   </p>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs text-[#b3b3b3]">
+                <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-xs text-[#A8A195]">
                   <span>{playlist.songCount || playlist.songs.length} Tracks</span>
                   <span className="text-[11px] text-[#717171]">Curated Mix</span>
                 </div>

@@ -25,16 +25,18 @@ export const OnlineStatusBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed top-2 left-1/2 -translate-x-1/2 z-[120] w-[calc(100%-1.5rem)] max-w-xl bg-[#181818]/95 backdrop-blur-md border border-amber-500/40 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3"
+      className="fixed top-3 left-1/2 -translate-x-1/2 z-[120] w-[calc(100%-1.5rem)] max-w-xl bg-[#151411]/96 backdrop-blur-md border border-[#E85D2A]/60 text-[#F5F0E6] px-4 py-3 shadow-2xl flex items-center justify-between gap-3"
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
-          <WifiOff className="w-4 h-4 text-amber-400" />
+        <div className="w-9 h-9 bg-[#E85D2A]/15 border border-[#E85D2A]/40 flex items-center justify-center shrink-0">
+          <WifiOff className="w-4 h-4 text-[#E85D2A]" />
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-bold text-amber-300">Internet Connection Required</p>
-          <p className="text-[11px] text-[#b3b3b3] truncate sm:whitespace-normal">
-            VIBE is an online streaming app. Audio streams are not stored offline—reconnect to continue playing music.
+          <p className="font-mono-spec text-[11px] font-bold uppercase tracking-wider text-[#E85D2A]">
+            Internet Connection Required
+          </p>
+          <p className="text-[11px] text-[#C8C0B2] truncate sm:whitespace-normal">
+            VIBE is an online-only streaming platform. Audio is not stored offline — reconnect to continue listening.
           </p>
         </div>
       </div>
@@ -42,7 +44,7 @@ export const OnlineStatusBanner: React.FC = () => {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition-colors cursor-pointer"
+        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#F5F0E6]/25 hover:border-[#E85D2A] text-[11px] font-mono-spec uppercase tracking-wider text-[#F5F0E6] transition-colors cursor-pointer"
       >
         <RefreshCw className="w-3 h-3" />
         <span>Retry</span>

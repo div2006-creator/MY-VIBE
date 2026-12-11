@@ -45,8 +45,8 @@ export const AlbumDetailPage: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
-        <Disc className="w-10 h-10 text-[#1ed760] animate-spin" />
-        <p className="text-sm font-medium text-[#b3b3b3]">Loading Album...</p>
+        <Disc className="w-10 h-10 text-[#E85D2A] animate-spin" />
+        <p className="text-sm font-medium text-[#A8A195]">Loading Album...</p>
       </div>
     );
   }
@@ -55,8 +55,8 @@ export const AlbumDetailPage: React.FC = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center">
         <h2 className="text-2xl font-bold text-white mb-2">Album Not Found</h2>
-        <p className="text-[#b3b3b3] text-sm mb-6">The album you requested could not be located.</p>
-        <Link to="/home" className="px-6 py-2.5 rounded-full bg-[#1ed760] text-black font-bold text-sm">
+        <p className="text-[#A8A195] text-sm mb-6">The album you requested could not be located.</p>
+        <Link to="/home" className="px-6 py-2.5 rounded-full bg-[#E85D2A] text-black font-bold text-sm">
           Back to Home
         </Link>
       </div>
@@ -73,8 +73,8 @@ export const AlbumDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-full bg-gradient-to-b from-[#282828]/70 via-[#121212] to-[#121212] text-white pb-28 lg:pb-12 px-4 md:px-8 pt-6 space-y-6">
-      <Link to="/home" className="inline-flex items-center gap-2 text-xs font-semibold text-[#b3b3b3] hover:text-white transition-colors">
+    <div className="min-h-full bg-gradient-to-b from-[#1D1B17]/70 via-[#0E0E0C] to-[#0E0E0C] text-white pb-28 lg:pb-12 px-4 md:px-8 pt-6 space-y-6">
+      <Link to="/home" className="inline-flex items-center gap-2 text-xs font-semibold text-[#A8A195] hover:text-white transition-colors">
         <ArrowLeft className="w-4 h-4" />
         <span>Back</span>
       </Link>
@@ -92,7 +92,7 @@ export const AlbumDetailPage: React.FC = () => {
             Album • {album.releaseYear}
           </span>
           <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight">{album.title}</h1>
-          <div className="flex items-center justify-center md:justify-start gap-2 text-sm text-[#b3b3b3]">
+          <div className="flex items-center justify-center md:justify-start gap-2 text-sm text-[#A8A195]">
             <Link to={`/artist/${album.artistId}`} className="flex items-center gap-2 hover:underline text-white font-bold">
               <img src={album.artistAvatar} alt="" className="w-6 h-6 rounded-full object-cover" />
               <span>{album.artist}</span>
@@ -103,7 +103,7 @@ export const AlbumDetailPage: React.FC = () => {
           <div className="pt-3 flex items-center justify-center md:justify-start">
             <button
               onClick={handlePlayAlbum}
-              className="w-14 h-14 rounded-full bg-[#1ed760] hover:bg-[#3be477] text-black flex items-center justify-center shadow-xl hover:scale-105 transition-all cursor-pointer"
+              className="w-14 h-14 rounded-full bg-[#E85D2A] hover:bg-[#F26E3E] text-black flex items-center justify-center shadow-xl hover:scale-105 transition-all cursor-pointer"
             >
               {isAlbumPlaying ? <Pause className="w-6 h-6 fill-black" /> : <Play className="w-6 h-6 fill-black ml-0.5" />}
             </button>
@@ -112,8 +112,8 @@ export const AlbumDetailPage: React.FC = () => {
       </div>
 
       {/* Tracklist Table */}
-      <section className="bg-[#181818]/80 p-4 md:p-6 rounded-xl border border-white/5">
-        <div className="grid grid-cols-12 gap-4 px-4 py-2 border-b border-white/10 text-xs font-semibold text-[#b3b3b3] uppercase tracking-wider">
+      <section className="bg-[#151411]/80 p-4 md:p-6 rounded-xl border border-white/5">
+        <div className="grid grid-cols-12 gap-4 px-4 py-2 border-b border-white/10 text-xs font-semibold text-[#A8A195] uppercase tracking-wider">
           <div className="col-span-1 text-center">#</div>
           <div className="col-span-8">Title</div>
           <div className="col-span-3 flex items-center justify-end pr-2">
@@ -141,13 +141,13 @@ export const AlbumDetailPage: React.FC = () => {
                     if (isCurrent) togglePlay();
                     else playSong(song, undefined, album.songs);
                   }}
-                  className="col-span-1 flex items-center justify-center text-sm text-[#b3b3b3] tabular-nums"
+                  className="col-span-1 flex items-center justify-center text-sm text-[#A8A195] tabular-nums"
                 >
                   {isSongPlaying ? (
-                    <Music className="w-4 h-4 text-[#1ed760] animate-bounce" />
+                    <Music className="w-4 h-4 text-[#E85D2A] animate-bounce" />
                   ) : (
                     <>
-                      <span className={`group-hover:hidden ${isCurrent ? 'text-[#1ed760] font-bold' : ''}`}>
+                      <span className={`group-hover:hidden ${isCurrent ? 'text-[#E85D2A] font-bold' : ''}`}>
                         {index + 1}
                       </span>
                       <Play className="w-3.5 h-3.5 fill-white text-white hidden group-hover:block ml-0.5" />
@@ -156,10 +156,10 @@ export const AlbumDetailPage: React.FC = () => {
                 </div>
 
                 <div className="col-span-8 min-w-0">
-                  <h4 className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#1ed760]' : 'text-white'}`}>
+                  <h4 className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#E85D2A]' : 'text-white'}`}>
                     {song.title}
                   </h4>
-                  <p className="text-xs text-[#b3b3b3] truncate">{album.artist}</p>
+                  <p className="text-xs text-[#A8A195] truncate">{album.artist}</p>
                 </div>
 
                 <div className="col-span-3 flex items-center justify-end gap-3 pr-2">
@@ -168,11 +168,11 @@ export const AlbumDetailPage: React.FC = () => {
                       e.stopPropagation();
                       toggleLike(song.id);
                     }}
-                    className={`p-1 rounded-full ${liked ? 'text-[#1ed760]' : 'text-[#b3b3b3] hover:text-white opacity-0 group-hover:opacity-100'}`}
+                    className={`p-1 rounded-full ${liked ? 'text-[#E85D2A]' : 'text-[#A8A195] hover:text-white opacity-0 group-hover:opacity-100'}`}
                   >
-                    <Heart className={`w-4 h-4 ${liked ? 'fill-[#1ed760]' : ''}`} />
+                    <Heart className={`w-4 h-4 ${liked ? 'fill-[#E85D2A]' : ''}`} />
                   </button>
-                  <span className="text-xs text-[#b3b3b3] tabular-nums">
+                  <span className="text-xs text-[#A8A195] tabular-nums">
                     {Math.floor(song.durationSec / 60)}:{(song.durationSec % 60).toString().padStart(2, '0')}
                   </span>
                 </div>

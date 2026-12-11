@@ -71,13 +71,13 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ isOpen, onClose }) => 
       </div>
 
       {/* Smart Autoplay Control Banner */}
-      <div className="px-5 py-3 border-b border-white/10 bg-[#181818] flex items-center justify-between gap-3">
+      <div className="px-5 py-3 border-b border-white/10 bg-[#151411] flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <InfinityIcon className={`w-4 h-4 shrink-0 ${isAutoplay ? 'text-[#1ed760]' : 'text-[#b3b3b3]'}`} />
+            <InfinityIcon className={`w-4 h-4 shrink-0 ${isAutoplay ? 'text-[#E85D2A]' : 'text-[#A8A195]'}`} />
             <span className="text-xs font-bold text-white">Smart Activity Autoplay</span>
           </div>
-          <p className="text-[11px] text-[#b3b3b3] truncate mt-0.5">
+          <p className="text-[11px] text-[#A8A195] truncate mt-0.5">
             {isAutoplay
               ? autoplayReason || 'Plays tracks matching your listening activity'
               : 'Autoplay paused • Queue will loop when finished'}
@@ -86,7 +86,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ isOpen, onClose }) => 
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => playPersonalizedMix()}
-            className="px-2.5 py-1 rounded-full bg-[#1ed760]/15 hover:bg-[#1ed760]/25 text-[#1ed760] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-full bg-[#E85D2A]/15 hover:bg-[#E85D2A]/25 text-[#E85D2A] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
             title="Start personalized mix from listening activity"
           >
             <Sparkles className="w-3 h-3" />
@@ -95,7 +95,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ isOpen, onClose }) => 
           <button
             onClick={toggleAutoplay}
             className={`w-10 h-5 rounded-full transition-colors relative cursor-pointer ${
-              isAutoplay ? 'bg-[#1ed760]' : 'bg-white/20'
+              isAutoplay ? 'bg-[#E85D2A]' : 'bg-white/20'
             }`}
             title={isAutoplay ? 'Disable Smart Autoplay' : 'Enable Smart Autoplay'}
           >
