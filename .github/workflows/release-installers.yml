@@ -29,6 +29,7 @@ jobs:
       - name: Install client dependencies & sync Capacitor
         working-directory: client
         run: |
+          rm -f package-lock.json
           npm install --no-audit --no-fund
           npm run build
           npx cap sync android
