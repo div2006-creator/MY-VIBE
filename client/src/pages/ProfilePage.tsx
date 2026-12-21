@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Music, MapPin, Edit3, LogOut, Disc, X } from 'lucide-react';
+import { Sparkles, Music, MapPin, Edit3, LogOut, Disc, X, Mic } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import type { Vibe } from '../types';
 
@@ -112,7 +112,15 @@ export const ProfilePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => navigate('/settings')}
+                className="px-4 py-2 rounded-full text-xs font-bold bg-[#1ed760]/15 hover:bg-[#1ed760]/25 text-[#1ed760] border border-[#1ed760]/40 flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Mic className="w-3.5 h-3.5" />
+                <span>Voice Assistant</span>
+              </button>
+
               <button
                 onClick={() => setIsEditing(true)}
                 className="px-4 py-2 rounded-full text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center gap-1.5 transition-all cursor-pointer"

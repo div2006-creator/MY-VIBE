@@ -28,6 +28,8 @@ interface AudioContextType {
   playPersonalizedMix: (startIndex?: number) => Promise<void>;
   refreshRecommendations: (seedSongId?: string) => Promise<void>;
   togglePlay: () => void;
+  pausePlayback: () => void;
+  resumePlayback: () => void;
   nextSong: () => void;
   prevSong: () => void;
   seek: (seconds: number) => void;
@@ -687,6 +689,23 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
   togglePlayRef.current = togglePlay;
 
+  const pausePlayback = () => {
+    if (!audioRef.current) return;
+    if (!audioRef.current.paused) {
+      audioRef.current.pause();
+    }
+    setIsPlaying(false);
+  };
+
+  const resumePlayback = () => {
+    if (!audioRef.current || !currentSongRef.current) return;
+    if (audioRef.current.paused) {
+      audioRef.current.play().then(() => {
+        setIsPlaying(true);
+      }).catch(console.warn);
+    }
+  };
+
   const playResolvedTrack = (track: Song, pushHistory = true) => {
     if (pushHistory && currentSongRef.current && currentSongRef.current.id !== track.id) {
       pushToPlayHistory(currentSongRef.current);
@@ -1282,6 +1301,8 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         playPersonalizedMix,
         refreshRecommendations,
         togglePlay,
+        pausePlayback,
+        resumePlayback,
         nextSong,
         prevSong,
         seek,

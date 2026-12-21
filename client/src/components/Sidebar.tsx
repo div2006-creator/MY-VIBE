@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Library, Plus, Heart, Clock, Compass, Radio, BarChart3, Users, Disc3, Play } from 'lucide-react';
+import { Library, Plus, Heart, Clock, Compass, Radio, BarChart3, Users, Disc3, Play, Mic } from 'lucide-react';
 import type { Artist } from '../types';
 import { useAudio } from '../context/AudioContext';
 import { getArtistAvatar, handleArtistImgError } from '../utils/mediaFallback';
@@ -112,6 +112,14 @@ export const Sidebar: React.FC = () => {
       icon: BarChart3,
       gradient: 'from-[#282828] to-[#535353]',
       iconClass: 'text-[#1ed760]',
+    },
+    {
+      path: '/settings',
+      title: 'Voice Assistant',
+      subtitle: 'Hey VIBE & Clap Settings',
+      icon: Mic,
+      gradient: 'from-[#164e36] to-[#1ed760]',
+      iconClass: 'text-white',
     },
   ];
 

@@ -8,6 +8,8 @@ import { Player } from './components/Player';
 import { ReliveModal } from './components/ReliveModal';
 import { OnlineStatusBanner } from './components/OnlineStatusBanner';
 import { InstallPromptBanner } from './components/InstallPromptBanner';
+import { VoiceAssistantOverlay } from './components/VoiceAssistantOverlay';
+import { VoiceAssistantProvider } from './voice/VoiceAssistantManager';
 
 import { HomePage } from './pages/HomePage';
 import { ExplorePage } from './pages/ExplorePage';
@@ -26,6 +28,7 @@ import { GenresRadioPage } from './pages/GenresRadioPage';
 import { LiveLoungePage } from './pages/LiveLoungePage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { PlaylistsPage } from './pages/PlaylistsPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, token, isLoading } = useAuth();
@@ -98,6 +101,7 @@ function AppContent() {
             <Route path="/liked-songs" element={<ProtectedRoute><LikedSongsPage /></ProtectedRoute>} />
             <Route path="/search" element={<ProtectedRoute><SearchPage /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
             <Route
               path="*"
               element={<Navigate to={isAuthenticated ? '/home' : '/auth'} replace />}
@@ -108,6 +112,7 @@ function AppContent() {
 
       {isAuthenticated && <Player />}
       {isAuthenticated && <ReliveModal />}
+      {isAuthenticated && <VoiceAssistantOverlay />}
       <OnlineStatusBanner />
       <InstallPromptBanner />
     </div>
@@ -119,7 +124,9 @@ export function App() {
     <AuthProvider>
       <AudioProvider>
         <Router>
-          <AppContent />
+          <VoiceAssistantProvider>
+            <AppContent />
+          </VoiceAssistantProvider>
         </Router>
       </AudioProvider>
     </AuthProvider>

@@ -17,8 +17,10 @@ import {
   Infinity as InfinityIcon,
   ChevronDown,
   Maximize2,
+  Mic,
 } from 'lucide-react';
 import { useAudio } from '../context/AudioContext';
+import { useVoiceAssistant } from '../voice/VoiceAssistantManager';
 import type { LyricLine } from '../types';
 import { fetchVerifiedLyricsForSong } from '../utils/lyricsEngine';
 import { QueueDrawer } from './QueueDrawer';
@@ -62,6 +64,16 @@ export const Player: React.FC = () => {
   const [isSleepOpen, setIsSleepOpen] = useState(false);
   const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
   const [previewLyrics, setPreviewLyrics] = useState<LyricLine[]>([]);
+  const {
+    settings: voiceSettings,
+    status: voiceStatus,
+    isWakeMonitorRunning,
+    isClapMonitorRunning,
+    triggerAssistant,
+  } = useVoiceAssistant();
+
+  const isMicActive =
+    voiceStatus === 'listening' || isWakeMonitorRunning || isClapMonitorRunning;
 
   // Load synchronized live lyrics preview when mobile preview sheet is open
   useEffect(() => {
@@ -324,6 +336,20 @@ export const Player: React.FC = () => {
               </button>
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
+                  onClick={() => triggerAssistant('mic')}
+                  className={`p-2 rounded-full ${
+                    voiceStatus === 'listening'
+                      ? 'bg-[#1ed760] text-black animate-pulse'
+                      : voiceSettings.enabled
+                        ? 'bg-[#1ed760]/15 text-[#1ed760]'
+                        : 'bg-white/5 text-[#b3b3b3]'
+                  }`}
+                  title="VIBE Voice Assistant"
+                >
+                  <Mic className="w-4 h-4" />
+                </button>
+                <button
                   onClick={toggleEqualizer}
                   className="p-2 rounded-full bg-white/5 text-[#b3b3b3] hover:text-white"
                   title="Equalizer"
@@ -409,6 +435,20 @@ export const Player: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => triggerAssistant('mic')}
+              className={`p-2 rounded-full active:scale-90 transition-transform ${
+                voiceStatus === 'listening'
+                  ? 'bg-[#1ed760] text-black animate-pulse'
+                  : isMicActive
+                    ? 'text-[#1ed760]'
+                    : 'text-[#b3b3b3] hover:text-white'
+              }`}
+              title="VIBE Voice Assistant"
+            >
+              <Mic className="w-4 h-4" />
+            </button>
             <button
               onClick={openLyrics}
               className={`p-2 rounded-full active:scale-90 transition-transform ${
@@ -619,8 +659,30 @@ export const Player: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: Lyrics, EQ, Sleep, Queue, Relive & Volume */}
+        {/* Right: Mic, Lyrics, EQ, Sleep, Queue, Relive & Volume */}
         <div className="flex items-center justify-end gap-2.5 w-[30%]">
+          <button
+            type="button"
+            onClick={() => triggerAssistant('mic')}
+            className={`relative p-1.5 rounded-full transition-colors cursor-pointer ${
+              voiceStatus === 'listening'
+                ? 'bg-[#1ed760] text-black animate-pulse'
+                : isMicActive
+                  ? 'text-[#1ed760]'
+                  : 'text-[#b3b3b3] hover:text-white'
+            }`}
+            title={
+              voiceSettings.enabled
+                ? 'Speak to VIBE Assistant'
+                : 'VIBE Voice Assistant (OFF — tap to enable)'
+            }
+          >
+            <Mic className="w-4 h-4" />
+            {isMicActive && voiceStatus !== 'listening' && (
+              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#1ed760]" />
+            )}
+          </button>
+
           <button
             onClick={() => openReliveModal(activeVibe || undefined)}
             className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] text-[#1ed760] text-[11px] font-semibold transition-all cursor-pointer"

@@ -15,6 +15,8 @@ import {
   Clock,
   Compass,
   Radio,
+  Mic,
+  Settings,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -33,6 +35,7 @@ export const Navbar: React.FC = () => {
     { path: '/my-vibes', label: 'My Vibes', icon: Clock },
     { path: '/genres', label: 'Genres & Radio', icon: Radio },
     { path: '/explore', label: 'Explore Vibes', icon: Compass },
+    { path: '/settings', label: 'Voice Assistant Settings', icon: Mic },
   ];
 
   const isActive = (path: string) => {
@@ -166,6 +169,17 @@ export const Navbar: React.FC = () => {
 
           {user ? (
             <div className="flex items-center gap-2 pl-1">
+              <Link
+                to="/settings"
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
+                  isActive('/settings')
+                    ? 'bg-[#1ed760] text-black'
+                    : 'bg-[#1f1f1f] hover:bg-[#2a2a2a] text-[#b3b3b3] hover:text-white'
+                }`}
+                title="Settings → Voice Assistant"
+              >
+                <Settings className="w-4 h-4" />
+              </Link>
               <Link
                 to="/profile"
                 className="flex items-center gap-2 p-1 pr-3 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] transition-all group"
